@@ -26,13 +26,27 @@
     }
     return u;
   }
-  function jget(u) {
-    return fetch(proxy(u), { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+  var API_HOSTS = ['c.y.qq.com', 'u.y.qq.com', 'music.163.com'];
+  function apiAllowed(u) {
+    var m = /^https?:\/\/([^\/:?#]+)/i.exec(u);
+    return !!m && API_HOSTS.indexOf(m[1].toLowerCase()) !== -1;
+  }
+  function jget(u, timeout) {
+    if (!apiAllowed(u)) return Promise.reject(new Error('不允许的接口域名'));
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, timeout || 10000) : 0;
+    var opt = { cache: 'no-store', credentials: 'omit' };
+    if (ctl) opt.signal = ctl.signal;
+    return fetch(proxy(u), opt).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
     }).then(function (t) {
       try { return JSON.parse(t); } catch (e) { throw new Error('返回不是 JSON'); }
-    });
+    }).then(function (d) { clearTimeout(timer); return d; },
+      function (e) {
+        clearTimeout(timer);
+        throw (e && e.name === 'AbortError') ? new Error('请求超时') : e;
+      });
   }
   function fmtDur(s) {
     s = s | 0;

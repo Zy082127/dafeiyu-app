@@ -276,7 +276,7 @@
   function checkUpdate(manual, setTip) {
     var api = 'https://api.github.com/repos/' + REPO + '/releases/latest';
     var n = nv(), url = api;
-    if (n && typeof n.proxyPort === 'function') url = 'http://127.0.0.1:' + n.proxyPort() + '/proxy?u=' + encodeURIComponent(api);
+    if (n && typeof n.proxyPort === 'function') url = 'http://127.0.0.1:' + n.proxyPort() + '/proxy?u=' + encodeURIComponent(api) + (typeof n.proxyToken === 'function' ? '&t=' + n.proxyToken() : '');
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, 10000) : 0;
     var say = function (m, c) { if (manual) { if (setTip) setTip(m, c); else toast(m); } };

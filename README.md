@@ -13,7 +13,13 @@
 | 技术 | Kotlin + WebView 外壳，React 产物放在 `assets/` |
 | 大小 | 约 5.1 MB |
 | 权限 | INTERNET、WAKE_LOCK |
-| 原生桥 | `window.__NATIVE__`（enabled / proxyPort / saveFile / downloadVideo） |
+| 原生桥 | `window.__NATIVE__`（enabled / proxyPort / proxyToken / saveFile / downloadVideo） |
+
+## 安全说明
+
+- 本地代理（`127.0.0.1:8899`）每次启动生成随机令牌，请求必须带 `&t=令牌` 才会转发，令牌只通过 `window.__NATIVE__.proxyToken()` 提供给应用自己的页面；同机其他应用无法白嫖代理。
+- `allowBackup=false`，聊天记录与密钥不进入 adb 备份。
+- 本地代理仅监听回环地址；WebView 未开启远程调试；文件访问关闭；`WAKE_LOCK` 带 10 分钟超时并会释放。
 
 ## 功能
 

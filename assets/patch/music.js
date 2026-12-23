@@ -23,7 +23,7 @@
   function proxy(u) {
     var n = nv();
     if (n && typeof n.proxyPort === 'function' && /^https?:\/\//i.test(u)) {
-      return 'http://127.0.0.1:' + n.proxyPort() + '/proxy?u=' + encodeURIComponent(u);
+      return 'http://127.0.0.1:' + n.proxyPort() + '/proxy?u=' + encodeURIComponent(u) + (typeof n.proxyToken === 'function' ? '&t=' + n.proxyToken() : '');
     }
     return u;
   }

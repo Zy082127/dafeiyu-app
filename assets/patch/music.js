@@ -302,9 +302,22 @@
       });
     }).then(function (got) {
       var name = safeName(r.singer ? r.singer + ' - ' + r.name : r.name) + got.ext;
-      var how = toNative(got.url, name);
-      setTip('[' + got.from + '] 存到 Download/音乐/：' + name, 'ok');
-      btn.textContent = '已发';
+      var mime = got.ext === '.m4a' ? 'audio/x-m4a' : 'audio/mpeg';
+      btn.textContent = '下载中…';
+      setTip('[' + got.from + '] 下载中，请稍候…');
+      var done = function () {
+        setTip('[' + got.from + '] 已保存到 Download/：' + name, 'ok');
+        btn.textContent = '已存';
+      };
+      if (window.__DFY_SAVE__ && nv()) {
+        /* 走 saveFile，按真实音频类型落盘，避免被 downloadVideo 追加 .mp4 */
+        return window.__DFY_SAVE__(got.url, mime, name).then(done, function (e) {
+          if (e && e.message !== 'NO_NATIVE') throw e;
+          toNative(got.url, name); done();
+        });
+      }
+      toNative(got.url, name);
+      done();
     }).catch(function (e) {
       setTip('失败：' + (e && e.message || e), 'err');
       btn.textContent = old;

@@ -8,7 +8,7 @@
 | --- | --- |
 | 应用名 | 大肥鱼 |
 | 包名 | `dfy.DeepSeek` |
-| 版本 | 1.2（versionCode 2） |
+| 版本 | 1.3（versionCode 3） |
 | 主 Activity | `com.deepseek.chat.MainActivity` |
 | 技术 | Kotlin + WebView 外壳，React 产物放在 `assets/` |
 | 大小 | 约 5.1 MB |
@@ -35,7 +35,9 @@
 
 ### 三、视频解析
 
-- 粘贴抖音分享链接（或口令）直接解析，配合原生 `downloadVideo` 保存视频
+- 粘贴抖音 / B站 分享链接（或口令、BV 号）直接解析；B站可选清晰度
+- 抖音视频经原生 `downloadVideo` 保存；图文作品一键保存全部图片（`save.js`）
+- 抖音接口失败自动退避重试，403 时不再无效重试
 
 ### 四、模型与线路
 
@@ -49,6 +51,8 @@
 
 ## 补丁脚本（`assets/patch/`）
 
+- **`save.js` — 通用保存补丁 v1**
+  `__DFY_SAVE__(url, mime, name)` 经本地代理取回文件，再用原生 `saveFile` 按真实类型落盘（音乐不再变成 `xxx.mp3.mp4`）；`__DFY_SAVE_IMAGES__` 用于图文保存。需在 `music.js` 之前加载
 - **`share.js` — 系统分享补丁 v1**
   消息工具栏注入「分享」按钮，并接收系统分享进来的文本填入输入框；依赖原生桥 `shareText`，当前原生桥未提供该方法时自动不生效
 - **`music.js` — 音乐下载补丁 v2**

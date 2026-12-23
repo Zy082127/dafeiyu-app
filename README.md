@@ -13,13 +13,13 @@
 | 技术 | Kotlin + WebView 外壳，React 产物放在 `assets/` |
 | 大小 | 约 5.1 MB |
 | 权限 | INTERNET、WAKE_LOCK |
-| 原生桥 | `window.__NATIVE__`（enabled / proxyPort / proxyToken / saveFile / downloadVideo） |
+| 原生桥 | `window.__NATIVE__`（enabled / proxyPort / proxyToken / getSecret / setSecret / saveFile / saveImage / downloadVideo / shareText / openUrl） |
 
 ## 安全说明
 
-- 本地代理（`127.0.0.1:8899`）每次启动生成随机令牌，请求必须带 `&t=令牌` 才会转发，令牌只通过 `window.__NATIVE__.proxyToken()` 提供给应用自己的页面；同机其他应用无法白嫖代理。
-- `allowBackup=false`，聊天记录与密钥不进入 adb 备份。
-- 本地代理仅监听回环地址；WebView 未开启远程调试；文件访问关闭；`WAKE_LOCK` 带 10 分钟超时并会释放。
+- **本地代理鉴权与防 SSRF**：`127.0.0.1:8899` 每次启动生成随机 UUID 令牌，请求必须带 `&t=令牌`（经 `window.__NATIVE__.proxyToken()` 注入）；同时 `SecGuard.isPublicUrl` 拦截回环、内网、链路本地与保留地址，CORS `Access-Control-Allow-Origin` 限定为 `https://appassets.androidplatform.net`。
+- **API 密钥与 Cookie 系统级加密**：对话 API Key、生图 API Key 与 QQ 音乐会员 Cookie 通过 `vault.js` + `SecGuard` 存入 Android Keystore（AES-256-GCM 加密），不再明文落盘在 WebView `localStorage`（旧版明文在首次启动时自动迁移并擦除）。
+- **应用级防护**：`allowBackup=false`（禁止 adb 备份导出）；WebView 未开启远程调试、`setAllowFileAccess(false)`、外部链接强制跳系统浏览器；`WAKE_LOCK` 带 10 分钟上限并在任务结束时释放。
 
 ## 功能
 
@@ -57,6 +57,8 @@
 
 ## 补丁脚本（`assets/patch/`）
 
+- **`vault.js` — 密钥保险箱补丁 v1**
+  在主包之前同步执行，透明接管 `localStorage` 中的 API Key 与会员 Cookie，改走原生 `getSecret` / `setSecret`（Android Keystore AES-256-GCM 加密），并自动迁移旧版明文
 - **`tools.js` — 工具箱补丁 v1**
   「添加文件」菜单里的「记录与备份」：③常用语（保存常用提示词，一键填入输入框）④检查更新（启动时每 12 小时自动查一次 GitHub Release，也可手动查）；其中：①下载记录（最近 50 条，可重下/删除/清空）②备份与恢复（localStorage + 全部 IndexedDB，含附件，导出到 `Download/大肥鱼备份-时间.json`；恢复后自动重启页面）。备份文件含密钥明文，勿外传
 - **`save.js` — 通用保存补丁 v1**

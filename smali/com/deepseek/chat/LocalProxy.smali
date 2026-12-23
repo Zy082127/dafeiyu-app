@@ -234,7 +234,7 @@
 .method private static appendCors(Ljava/lang/StringBuilder;)V
     .registers 2
 
-    const-string v0, "Access-Control-Allow-Origin: *\r\n"
+    const-string v0, "Access-Control-Allow-Origin: https://appassets.androidplatform.net\r\n"
 
     .line 423
     invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -599,6 +599,16 @@
     invoke-static {v7}, Lcom/deepseek/chat/LocalProxy;->parseTarget(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
+
+    if-eqz v4, :dfy_skip
+
+    invoke-static {v4}, Lcom/deepseek/chat/SecGuard;->isPublicUrl(Ljava/lang/String;)Z
+
+    move-result v11
+
+    if-nez v11, :dfy_skip
+
+    const/4 v4, 0x0
 
     :dfy_skip
     :try_end_c6

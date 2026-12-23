@@ -178,6 +178,10 @@
       var k = localStorage.key(i);
       out.ls[k] = localStorage.getItem(k);
     }
+    if (window.__DFY_VAULT__ && typeof window.__DFY_VAULT__.exportSecrets === 'function') {
+      var sec = window.__DFY_VAULT__.exportSecrets();
+      Object.keys(sec).forEach(function (sk) { out.ls[sk] = sec[sk]; });
+    }
     if (!indexedDB.databases) return Promise.resolve(out);
     return indexedDB.databases().then(function (list) {
       return list.reduce(function (p, info) {

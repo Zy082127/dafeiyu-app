@@ -105,6 +105,34 @@
     return v0
 .end method
 
+.method public getSecret(Ljava/lang/String;)Ljava/lang/String;
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    iget-object v0, p0, Lcom/deepseek/chat/MainActivity$NativeBridge;->this$0:Lcom/deepseek/chat/MainActivity;
+
+    invoke-static {v0, p1}, Lcom/deepseek/chat/SecGuard;->getSecret(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public setSecret(Ljava/lang/String;Ljava/lang/String;)Z
+    .registers 4
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    iget-object v0, p0, Lcom/deepseek/chat/MainActivity$NativeBridge;->this$0:Lcom/deepseek/chat/MainActivity;
+
+    invoke-static {v0, p1, p2}, Lcom/deepseek/chat/SecGuard;->putSecret(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z
+
+    move-result p1
+
+    return p1
+.end method
+
 .method public proxyToken()Ljava/lang/String;
     .registers 2
     .annotation runtime Landroid/webkit/JavascriptInterface;

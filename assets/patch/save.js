@@ -60,6 +60,7 @@
       return toB64(b);
     }).then(function (b64) {
       if (n.saveFile(b64, mime, filename) !== true) throw new Error('原生保存失败');
+      if (!opt.noHist && window.__DFY_HIST__) window.__DFY_HIST__.add({ kind: 'save', url: url, mime: mime, name: filename });
       return true;
     }).catch(function (e) {
       clearTimeout(timer);
@@ -83,21 +84,51 @@
     d._t = setTimeout(function () { d.style.display = 'none'; }, 2800);
   }
 
-  window.__DFY_SAVE_IMAGES__ = function (urls, title) {
+  window.__DFY_SAVE_IMAGES__ = function (urls, title, noHist) {
     var base = String(title || '图文').replace(/[\\\/:*?"<>|\r\n]/g, '_').slice(0, 40) || '图文';
     var ok = 0, fail = 0, i = 0;
     function next() {
       if (i >= urls.length) {
+        if (!noHist && ok && window.__DFY_HIST__) window.__DFY_HIST__.add({ kind: 'images', urls: urls, name: base, count: ok });
         toast('图片保存完成：成功 ' + ok + ' 张' + (fail ? '，失败 ' + fail + ' 张' : '') + '（Download/）');
         return;
       }
       var idx = i++;
       toast('保存图片 ' + (idx + 1) + '/' + urls.length + '…');
-      window.__DFY_SAVE__(urls[idx], 'image/jpeg', base + '-' + (idx + 1) + '.jpg', { minSize: 512, timeout: 60000 })
+      window.__DFY_SAVE__(urls[idx], 'image/jpeg', base + '-' + (idx + 1) + '.jpg', { minSize: 512, timeout: 60000, noHist: true })
         .then(function () { ok++; }, function () { fail++; })
         .then(next);
     }
     if (!nv()) { toast('请在 App 内保存图片'); return; }
     next();
+  };
+
+  /* 清晰度选择底部弹层：list=[{label,url}]，选中后回调 cb(item) */
+  window.__DFY_PICK_QUALITY__ = function (list, cb) {
+    var old = document.getElementById('dfy-pick-mask');
+    if (old) old.remove();
+    var m = document.createElement('div');
+    m.id = 'dfy-pick-mask';
+    m.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(17,24,39,.45);display:flex;align-items:flex-end;justify-content:center;font:15px/1.5 -apple-system,"PingFang SC",sans-serif';
+    var box = document.createElement('div');
+    box.style.cssText = 'width:100%;max-width:560px;max-height:70vh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 16px 18px;color:#111827';
+    var h = document.createElement('div');
+    h.textContent = '选择清晰度';
+    h.style.cssText = 'font-weight:600;font-size:16px;margin-bottom:8px';
+    box.appendChild(h);
+    function btn(text, fn, sub) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = text;
+      b.style.cssText = 'display:block;width:100%;height:44px;margin:6px 0;border:1px solid #dbe2ef;border-radius:10px;background:' +
+        (sub ? '#fff;color:#6b7280' : '#fff;color:#4d6bfe') + ';font-size:15px';
+      b.addEventListener('click', fn); box.appendChild(b);
+    }
+    list.forEach(function (q) {
+      btn(q.label, function () { m.remove(); cb(q); });
+    });
+    btn('取消', function () { m.remove(); }, true);
+    m.appendChild(box);
+    m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+    document.body.appendChild(m);
   };
 })();

@@ -336,8 +336,12 @@
       var b = btns[i];
       if (b.getAttribute(MARK)) continue;
       if ((b.textContent || '').replace(/\s+/g, '') !== '添加文件') continue;
-      var nx = b.nextElementSibling;
-      if (nx && nx.getAttribute(MARK)) continue;
+      var nx = b.nextElementSibling, dup = false;
+      while (nx && nx.getAttributeNames().some(function (n) { return /^data-dfy/.test(n); })) {
+        if (nx.getAttribute(MARK)) dup = true;
+        nx = nx.nextElementSibling;
+      }
+      if (dup) continue;
       var c = b.cloneNode(true);
       c.setAttribute(MARK, '1');
       var svg = c.querySelector('svg');

@@ -10,6 +10,7 @@
   var MARK = 'data-dfy-music';
   var LS_COOKIE = 'dfy_qq_cookie';
   var LS_SRC = 'dfy_music_src';
+  var LS_LRC = 'dfy_music_lrc'; /* '0' 关闭；默认开启 */
 
   /* ================= 基础 ================= */
   function nv() {
@@ -137,6 +138,24 @@
     }).catch(function () { return ''; });
   }
 
+  /* 歌词（网易云明文接口）；QQ 来源的歌按「歌名完全一致」匹配网易云，匹配不上就不存，避免配错 */
+  function lrcOn() { try { return localStorage.getItem(LS_LRC) !== '0'; } catch (e) { return true; } }
+  function neLyric(id) {
+    var u = 'https://music.163.com/api/song/lyric?id=' + encodeURIComponent(id) + '&lv=1&kv=1&tv=-1';
+    return jget(u).then(function (j) {
+      var t = (j && j.lrc && j.lrc.lyric) || '';
+      return t.trim() ? t : '';
+    }).catch(function () { return ''; });
+  }
+  function findLyric(r, got) {
+    if (got.neId) return neLyric(got.neId);
+    if (r.src === 'ne') return neLyric(r.mid);
+    return neSearch((r.singer ? r.singer + ' ' : '') + r.name).then(function (rows) {
+      var hit = rows.filter(function (x) { return x.name === r.name; })[0];
+      return hit ? neLyric(hit.mid) : '';
+    }).catch(function () { return ''; });
+  }
+
   /* ================= 落盘 ================= */
   /* 目标目录：/storage/emulated/0/Download/音乐/
    * 原生层 BiliDownload 已按「音频 → MediaStore.Downloads(relative_path=Download/音乐)」
@@ -158,6 +177,7 @@
     '#dfy-music-mask .p{width:100%;max-width:560px;max-height:86vh;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 32px rgba(0,0,0,.18)}',
     '#dfy-music-mask .h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid #eef0f3}',
     '#dfy-music-mask .h b{font-size:16px;color:#111827;font-weight:600}',
+    '#dfy-music-mask .h .lr{border:0;background:transparent;font-size:13px;color:#4d6bfe;padding:2px 6px}',
     '#dfy-music-mask .h .ck{border:0;background:transparent;font-size:13px;color:#4d6bfe;padding:2px 6px}',
     '#dfy-music-mask .h button{font-size:22px;line-height:1;color:#9ca3af;border:0;background:transparent;padding:2px 6px}',
     '#dfy-music-mask .s{display:flex;gap:8px;padding:10px 16px 6px}',
@@ -206,7 +226,7 @@
     mask.id = 'dfy-music-mask';
     mask.innerHTML = [
       '<div class="p">',
-      '<div class="h"><b>下载音乐</b><span><button type="button" class="ck">会员Cookie</button><button type="button" aria-label="关闭">×</button></span></div>',
+      '<div class="h"><b>下载音乐</b><span><button type="button" class="lr"></button><button type="button" class="ck">会员Cookie</button><button type="button" aria-label="关闭">×</button></span></div>',
       '<div class="s"><input type="search" placeholder="歌名 / 歌手 / 专辑" enterkeyhint="search"><button type="button">搜索</button></div>',
       '<div class="l"></div>',
       '<div class="tip">点「下载」自动换源找直链，文件存到 Download/音乐/</div>',
@@ -218,7 +238,14 @@
     listEl = mask.querySelector('.l');
     tipEl = mask.querySelector('.tip');
     mask.querySelector('.h .ck').addEventListener('click', askCookie);
-    mask.querySelectorAll('.h button')[1].addEventListener('click', closePanel);
+    mask.querySelector('.h button[aria-label="关闭"]').addEventListener('click', closePanel);
+    var lr = mask.querySelector('.h .lr');
+    function paintLr() { lr.textContent = '歌词：' + (lrcOn() ? '开' : '关'); }
+    paintLr();
+    lr.addEventListener('click', function () {
+      try { localStorage.setItem(LS_LRC, lrcOn() ? '0' : '1'); } catch (e) {}
+      paintLr();
+    });
     mask.addEventListener('click', function (e) { if (e.target === mask) closePanel(); });
     btnGo.addEventListener('click', doSearch);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
@@ -288,7 +315,7 @@
         return neSearch((r.singer ? r.singer + ' ' : '') + r.name).then(function (rows) {
           if (!rows.length) throw new Error('另一个源也没搜到');
           return neUrl(rows[0].mid).then(function (u2) {
-            if (u2) return { url: u2, ext: '.mp3', from: '网易云' };
+            if (u2) return { url: u2, ext: '.mp3', from: '网易云', neId: rows[0].mid };
             throw new Error('两个源都拿不到（多半是独家 VIP），换个版本试试');
           });
         });
@@ -308,6 +335,15 @@
       var done = function () {
         setTip('[' + got.from + '] 已保存到 Download/：' + name, 'ok');
         btn.textContent = '已存';
+        if (lrcOn() && window.__DFY_SAVE_TEXT__ && nv()) {
+          findLyric(r, got).then(function (lrc) {
+            if (!lrc) return;
+            var base = name.replace(/\.[^.]+$/, '');
+            return window.__DFY_SAVE_TEXT__(lrc, 'text/plain', base + '.lrc').then(function () {
+              setTip('[' + got.from + '] 已保存：' + name + ' + 歌词', 'ok');
+            });
+          }).catch(function () {});
+        }
       };
       if (window.__DFY_SAVE__ && nv()) {
         /* 走 saveFile，按真实音频类型落盘，避免被 downloadVideo 追加 .mp4 */

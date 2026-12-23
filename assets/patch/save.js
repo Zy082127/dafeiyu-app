@@ -68,6 +68,16 @@
     });
   };
 
+  /* 保存文本文件（歌词等）：window.__DFY_SAVE_TEXT__(text, mime, filename) → Promise */
+  window.__DFY_SAVE_TEXT__ = function (text, mime, filename) {
+    var n = nv();
+    if (!n || typeof n.saveFile !== 'function') return Promise.reject(new Error('NO_NATIVE'));
+    return toB64(new Blob([text], { type: mime + ';charset=utf-8' })).then(function (b64) {
+      if (n.saveFile(b64, mime, filename) !== true) throw new Error('原生保存失败');
+      return true;
+    });
+  };
+
   function toast(msg) {
     var d = document.getElementById('dfy-save-toast');
     if (!d) {

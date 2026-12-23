@@ -11,6 +11,10 @@
   var MARK = 'data-dfy-tools';
   var LS_HIST = 'dfy_history';
   var MAX_HIST = 50;
+  var VERSION = '1.2';                 /* 与 APK versionName 保持一致 */
+  var REPO = 'Zy082127/dafeiyu-app';
+  var LS_PROMPTS = 'dfy_prompts';
+  var LS_UPD = 'dfy_upd_check';
 
   function nv() {
     try {
@@ -260,6 +264,88 @@
     reader.readAsText(file);
   }
 
+  /* ================= 检查更新 ================= */
+  function cmpVer(a, b) {
+    var x = String(a).replace(/^v/i, '').split('.'), y = String(b).replace(/^v/i, '').split('.');
+    for (var i = 0; i < Math.max(x.length, y.length); i++) {
+      var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0);
+      if (d) return d;
+    }
+    return 0;
+  }
+  function checkUpdate(manual, setTip) {
+    var api = 'https://api.github.com/repos/' + REPO + '/releases/latest';
+    var n = nv(), url = api;
+    if (n && typeof n.proxyPort === 'function') url = 'http://127.0.0.1:' + n.proxyPort() + '/proxy?u=' + encodeURIComponent(api);
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 10000) : 0;
+    var say = function (m, c) { if (manual) { if (setTip) setTip(m, c); else toast(m); } };
+    say('正在检查更新…');
+    return fetch(url, ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      try { localStorage.setItem(LS_UPD, String(Date.now())); } catch (e) {}
+      var tag = j && j.tag_name;
+      if (!tag) throw new Error('无版本信息');
+      if (cmpVer(tag, VERSION) > 0) {
+        var page = j.html_url || ('https://github.com/' + REPO + '/releases');
+        if (window.confirm('发现新版本 ' + tag + '（当前 ' + VERSION + '）。\n\n' + String(j.body || '').slice(0, 300) + '\n\n前往下载页？')) {
+          var w = null;
+          try { w = window.open(page, '_blank'); } catch (e) {}
+          if (!w) { try { navigator.clipboard.writeText(page); } catch (e) {} toast('下载页链接已复制：' + page); }
+        }
+      } else say('已是最新版本（' + VERSION + '）', 'ok');
+    }).catch(function (e) {
+      clearTimeout(timer);
+      say('检查更新失败：' + ((e && e.name === 'AbortError') ? '超时' : (e && e.message || e)), 'err');
+    });
+  }
+  function autoCheck() {
+    try {
+      var last = parseInt(localStorage.getItem(LS_UPD) || '0', 10);
+      if (Date.now() - last < 12 * 3600 * 1000) return;
+    } catch (e) {}
+    setTimeout(function () { checkUpdate(false); }, 4000);
+  }
+
+  /* ================= 常用语 ================= */
+  function loadPrompts() {
+    try { var a = JSON.parse(localStorage.getItem(LS_PROMPTS) || '[]'); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function savePrompts(a) { try { localStorage.setItem(LS_PROMPTS, JSON.stringify(a)); } catch (e) {} }
+  function findInput() {
+    var el = document.querySelector('[contenteditable="true"]');
+    if (el && el.getClientRects().length) return el;
+    var list = document.querySelectorAll('textarea');
+    for (var i = 0; i < list.length; i++) if (list[i].getClientRects().length && !list[i].disabled) return list[i];
+    return null;
+  }
+  function insertPrompt(text) {
+    var el = findInput();
+    if (!el) { try { navigator.clipboard.writeText(text); } catch (e) {} toast('找不到输入框，内容已复制'); return false; }
+    try { el.focus(); } catch (e) {}
+    try {
+      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+        var proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+        var cur = el.value || '';
+        Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, cur ? cur + '\n' + text : text);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        var sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(el); range.collapse(false);
+        sel.removeAllRanges(); sel.addRange(range);
+        if (!document.execCommand('insertText', false, text)) {
+          el.textContent = (el.textContent ? el.textContent + '\n' : '') + text;
+          el.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }));
+        }
+      }
+      return true;
+    } catch (e) { try { navigator.clipboard.writeText(text); } catch (x) {} toast('已复制，请手动粘贴'); return false; }
+  }
+
   /* ================= 面板 ================= */
   var CSS = [
     '#dfy-tools-mask{position:fixed;inset:0;z-index:2147483000;background:rgba(17,24,39,.45);display:flex;align-items:flex-end;justify-content:center;font:15px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}',
@@ -268,7 +354,7 @@
     '#dfy-tools-mask .h b{font-size:16px}',
     '#dfy-tools-mask .x{border:0;background:transparent;font-size:22px;color:#9ca3af;padding:2px 6px}',
     '#dfy-tools-mask .tabs{display:flex;gap:8px;padding:0 16px 8px}',
-    '#dfy-tools-mask .tabs button{flex:1;height:34px;border:1px solid #dbe2ef;background:#fff;border-radius:10px;color:#4b5563;font-size:14px}',
+    '#dfy-tools-mask .tabs button{flex:1;height:34px;padding:0 2px;border:1px solid #dbe2ef;background:#fff;border-radius:10px;color:#4b5563;font-size:14px}',
     '#dfy-tools-mask .tabs button.on{background:#4d6bfe;border-color:#4d6bfe;color:#fff}',
     '#dfy-tools-mask .b{flex:1;overflow-y:auto;padding:4px 16px 8px}',
     '#dfy-tools-mask .it{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f1f3f6}',
@@ -295,7 +381,7 @@
     mask = document.createElement('div');
     mask.id = 'dfy-tools-mask';
     mask.innerHTML = '<div class="p"><div class="h"><b>记录与备份</b><button type="button" class="x" aria-label="关闭">×</button></div>' +
-      '<div class="tabs"><button type="button" data-t="h">下载记录</button><button type="button" data-t="b">备份与恢复</button></div>' +
+      '<div class="tabs"><button type="button" data-t="h">下载记录</button><button type="button" data-t="p">常用语</button><button type="button" data-t="b">备份/更新</button></div>' +
       '<div class="b"></div><div class="tip"></div></div>';
     document.body.appendChild(mask);
     var body = mask.querySelector('.b'), tipEl = mask.querySelector('.tip');
@@ -308,7 +394,7 @@
       });
       setTip('');
       body.innerHTML = '';
-      if (t === 'h') renderHist(body, setTip); else renderBackup(body, setTip);
+      if (t === 'h') renderHist(body, setTip); else if (t === 'p') renderPrompts(body, setTip); else renderBackup(body, setTip);
     }
     mask.querySelectorAll('.tabs button').forEach(function (b) {
       b.addEventListener('click', function () { show(b.getAttribute('data-t')); });
@@ -341,11 +427,43 @@
     nt.className = 'note'; nt.textContent = '最多保留 ' + MAX_HIST + ' 条；音乐/视频的直链有时效，过期后需重新搜索或解析。';
     body.appendChild(nt);
   }
+  function renderPrompts(body, setTip) {
+    var a = loadPrompts();
+    var add = document.createElement('button');
+    add.type = 'button'; add.className = 'act pri'; add.textContent = '+ 新增常用语';
+    add.addEventListener('click', function () {
+      var title = window.prompt('标题（便于识别，如「翻译成英文」）');
+      if (!title || !title.trim()) return;
+      var text = window.prompt('内容（点击时会填入输入框）');
+      if (!text || !text.trim()) return;
+      var x = loadPrompts(); x.push({ title: title.trim().slice(0, 30), text: text.trim() }); savePrompts(x);
+      body.innerHTML = ''; renderPrompts(body, setTip);
+    });
+    body.appendChild(add);
+    if (!a.length) {
+      var em = document.createElement('div'); em.className = 'empty'; em.textContent = '还没有常用语，点上面新增';
+      body.appendChild(em); return;
+    }
+    a.forEach(function (it, i) {
+      var row = document.createElement('div');
+      row.className = 'it';
+      row.innerHTML = '<div class="m"><div class="t"></div><div class="d"></div></div><button type="button">填入</button><button type="button" class="del">删除</button>';
+      row.querySelector('.t').textContent = it.title;
+      row.querySelector('.d').textContent = it.text.replace(/\s+/g, ' ').slice(0, 40);
+      var bs = row.querySelectorAll('button');
+      bs[0].addEventListener('click', function () { if (insertPrompt(it.text)) { close(); toast('已填入输入框'); } });
+      bs[1].addEventListener('click', function () {
+        var x = loadPrompts(); x.splice(i, 1); savePrompts(x); body.innerHTML = ''; renderPrompts(body, setTip);
+      });
+      body.appendChild(row);
+    });
+  }
   function renderBackup(body, setTip) {
     body.innerHTML = '<button type="button" class="act pri">备份全部数据到文件</button>' +
       '<button type="button" class="act">从备份文件恢复</button>' +
       '<div class="note">备份内容：对话、角色设定、中转站与密钥、主题等设置、附件。保存到 Download/。<br>' +
       '换设备、重装或换签名前先备份；恢复后页面会自动重启。<br>备份文件含 API 密钥 / Cookie 明文，请勿发给他人。</div>' +
+      '<button type="button" class="act upd">检查更新（当前 ' + VERSION + '）</button>' +
       '<input type="file" accept=".json,application/json" style="display:none">';
     var bs = body.querySelectorAll('.act'), fi = body.querySelector('input');
     bs[0].addEventListener('click', function () {
@@ -353,6 +471,7 @@
       doBackup(setTip).then(function () { bs[0].disabled = false; });
     });
     bs[1].addEventListener('click', function () { fi.value = ''; fi.click(); });
+    body.querySelector('.upd').addEventListener('click', function () { checkUpdate(true, setTip); });
     fi.addEventListener('change', function () { if (fi.files && fi.files[0]) doRestore(fi.files[0], setTip); });
   }
 
@@ -385,6 +504,7 @@
   }
   function boot() {
     wrapNative();
+    autoCheck();
     injectMenu();
     new MutationObserver(injectMenu).observe(document.documentElement, { childList: true, subtree: true });
     var t = 0, iv = setInterval(function () { injectMenu(); wrapNative(); if (++t > 40) clearInterval(iv); }, 500);

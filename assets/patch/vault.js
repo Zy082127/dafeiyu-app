@@ -11,7 +11,8 @@
   var SECRET_KEYS = {
     'chat-demo:api-key': 1,
     'chat-demo:image-api-key': 1,
-    'dfy_qq_cookie': 1
+    'dfy_qq_cookie': 1,
+    'bili_sessdata': 1
   };
 
   function bridge() {

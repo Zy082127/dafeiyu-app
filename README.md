@@ -41,7 +41,7 @@
 
 ### 三、视频解析
 
-- 粘贴抖音 / B站 分享链接（或口令、BV/av 号）直接解析；B站支持多 P 分集选择（识别 `?p=`）、清晰度降档/需登录提示、仅提取音频（`.m4a`）、优先选 `upos` 节点避开 PCDN、失败退避重试与错误码翻译
+- 粘贴抖音 / B站 分享链接（或口令、BV/av 号）直接解析；B站支持多 P 分集选择（识别 `?p=`）、扫码登录 B 站自动拉取 `SESSDATA`（存入 Keystore）解锁 1080P、清晰度降档/需登录提示、仅提取音频（`.m4a`）、优先选 `upos` 节点避开 PCDN、失败退避重试与错误码翻译
 - 抖音视频下载前可选清晰度（默认推荐 / 各档位及体积）；经原生 `downloadVideo` 保存；图文作品一键保存全部图片（`save.js`）
 - 抖音接口失败自动退避重试，403 时不再无效重试
 
@@ -57,6 +57,8 @@
 
 ## 补丁脚本（`assets/patch/`）
 
+- **`bili_login.js` — B站扫码登录补丁 v1**
+  离线生成 B 站登录二维码并轮询登录状态，成功后自动提取 `SESSDATA` 经 `vault.js` 加密存入 Android Keystore；原生 `LocalProxy` 访问 `api.bilibili.com` 时自动附带 Cookie 解锁 1080P
 - **`vault.js` — 密钥保险箱补丁 v1**
   在主包之前同步执行，透明接管 `localStorage` 中的 API Key 与会员 Cookie，改走原生 `getSecret` / `setSecret`（Android Keystore AES-256-GCM 加密），并自动迁移旧版明文
 - **`tools.js` — 工具箱补丁 v1**

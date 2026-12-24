@@ -1067,6 +1067,8 @@
 
     .line 188
     invoke-virtual {v15, v6, v2}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-static {v15}, Lcom/deepseek/chat/SecGuard;->attachBiliCookie(Ljava/net/HttpURLConnection;)V
     :try_end_1fb
     .catch Ljava/lang/Exception; {:try_start_1f6 .. :try_end_1fb} :catch_1aa
     .catchall {:try_start_1f6 .. :try_end_1fb} :catchall_389

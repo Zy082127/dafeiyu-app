@@ -12,14 +12,139 @@
 
 .field private static final PREFIX:Ljava/lang/String; = "v1:"
 
+.field private static volatile appCtx:Landroid/content/Context;
+
 
 # direct methods
 .method private constructor <init>()V
     .registers 1
 
-    .line 25
+    .line 27
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    return-void
+.end method
+
+.method public static attachBiliCookie(Ljava/net/HttpURLConnection;)V
+    .registers 5
+
+    .line 36
+    if-eqz p0, :cond_56
+
+    sget-object v0, Lcom/deepseek/chat/SecGuard;->appCtx:Landroid/content/Context;
+
+    if-nez v0, :cond_7
+
+    goto :goto_56
+
+    .line 38
+    :cond_7
+    :try_start_7
+    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->getURL()Ljava/net/URL;
+
+    move-result-object v0
+
+    .line 39
+    if-nez v0, :cond_e
+
+    return-void
+
+    .line 40
+    :cond_e
+    invoke-virtual {v0}, Ljava/net/URL;->getHost()Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 41
+    if-nez v0, :cond_15
+
+    return-void
+
+    .line 42
+    :cond_15
+    invoke-virtual {v0}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 43
+    const-string v1, "api.bilibili.com"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_2a
+
+    const-string v1, "www.bilibili.com"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_2a
+
+    return-void
+
+    .line 44
+    :cond_2a
+    sget-object v0, Lcom/deepseek/chat/SecGuard;->appCtx:Landroid/content/Context;
+
+    const-string v1, "bili_sessdata"
+
+    invoke-static {v0, v1}, Lcom/deepseek/chat/SecGuard;->getSecret(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 45
+    if-eqz v0, :cond_54
+
+    invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-nez v1, :cond_54
+
+    .line 46
+    const-string v1, "Cookie"
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "SESSDATA="
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {p0, v1, v0}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_52
+    .catchall {:try_start_7 .. :try_end_52} :catchall_53
+
+    goto :goto_54
+
+    .line 48
+    :catchall_53
+    move-exception p0
+
+    :cond_54
+    :goto_54
+    nop
+
+    .line 49
+    return-void
+
+    .line 36
+    :cond_56
+    :goto_56
     return-void
 .end method
 
@@ -35,7 +160,7 @@
 
     monitor-enter v0
 
-    .line 62
+    .line 86
     :try_start_3
     const-string v1, "AndroidKeyStore"
 
@@ -43,24 +168,24 @@
 
     move-result-object v1
 
-    .line 63
+    .line 87
     const/4 v2, 0x0
 
     invoke-virtual {v1, v2}, Ljava/security/KeyStore;->load(Ljava/security/KeyStore$LoadStoreParameter;)V
 
-    .line 64
+    .line 88
     const-string v3, "dfy_vault_aes_v1"
 
     invoke-virtual {v1, v3, v2}, Ljava/security/KeyStore;->getEntry(Ljava/lang/String;Ljava/security/KeyStore$ProtectionParameter;)Ljava/security/KeyStore$Entry;
 
     move-result-object v1
 
-    .line 65
+    .line 89
     instance-of v2, v1, Ljava/security/KeyStore$SecretKeyEntry;
 
     if-eqz v2, :cond_1f
 
-    .line 66
+    .line 90
     check-cast v1, Ljava/security/KeyStore$SecretKeyEntry;
 
     invoke-virtual {v1}, Ljava/security/KeyStore$SecretKeyEntry;->getSecretKey()Ljavax/crypto/SecretKey;
@@ -73,7 +198,7 @@
 
     return-object v1
 
-    .line 68
+    .line 92
     :cond_1f
     :try_start_1f
     const-string v1, "AES"
@@ -84,7 +209,7 @@
 
     move-result-object v1
 
-    .line 69
+    .line 93
     new-instance v2, Landroid/security/keystore/KeyGenParameterSpec$Builder;
 
     const-string v3, "dfy_vault_aes_v1"
@@ -99,7 +224,7 @@
 
     move-result-object v3
 
-    .line 72
+    .line 96
     invoke-virtual {v2, v3}, Landroid/security/keystore/KeyGenParameterSpec$Builder;->setBlockModes([Ljava/lang/String;)Landroid/security/keystore/KeyGenParameterSpec$Builder;
 
     move-result-object v2
@@ -110,27 +235,27 @@
 
     move-result-object v3
 
-    .line 73
+    .line 97
     invoke-virtual {v2, v3}, Landroid/security/keystore/KeyGenParameterSpec$Builder;->setEncryptionPaddings([Ljava/lang/String;)Landroid/security/keystore/KeyGenParameterSpec$Builder;
 
     move-result-object v2
 
-    .line 74
+    .line 98
     const/16 v3, 0x100
 
     invoke-virtual {v2, v3}, Landroid/security/keystore/KeyGenParameterSpec$Builder;->setKeySize(I)Landroid/security/keystore/KeyGenParameterSpec$Builder;
 
     move-result-object v2
 
-    .line 75
+    .line 99
     invoke-virtual {v2}, Landroid/security/keystore/KeyGenParameterSpec$Builder;->build()Landroid/security/keystore/KeyGenParameterSpec;
 
     move-result-object v2
 
-    .line 69
+    .line 93
     invoke-virtual {v1, v2}, Ljavax/crypto/KeyGenerator;->init(Ljava/security/spec/AlgorithmParameterSpec;)V
 
-    .line 76
+    .line 100
     invoke-virtual {v1}, Ljavax/crypto/KeyGenerator;->generateKey()Ljavax/crypto/SecretKey;
 
     move-result-object v1
@@ -141,7 +266,7 @@
 
     return-object v1
 
-    .line 61
+    .line 85
     :catchall_56
     move-exception v1
 
@@ -153,7 +278,7 @@
 .method public static getSecret(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
     .registers 8
 
-    .line 104
+    .line 128
     const-string v0, "v1:"
 
     const-string v1, ""
@@ -170,7 +295,7 @@
 
     goto :goto_6b
 
-    .line 106
+    .line 130
     :cond_f
     :try_start_f
     const-string v2, "dfy_vault"
@@ -181,14 +306,14 @@
 
     move-result-object p0
 
-    .line 107
+    .line 131
     const/4 v2, 0x0
 
     invoke-interface {p0, p1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 108
+    .line 132
     if-eqz p0, :cond_68
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
@@ -199,7 +324,7 @@
 
     goto :goto_68
 
-    .line 109
+    .line 133
     :cond_24
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
@@ -209,19 +334,19 @@
 
     move-result-object p0
 
-    .line 110
+    .line 134
     const/16 p1, 0x3a
 
     invoke-virtual {p0, p1}, Ljava/lang/String;->indexOf(I)I
 
     move-result p1
 
-    .line 111
+    .line 135
     if-gtz p1, :cond_35
 
     return-object v1
 
-    .line 112
+    .line 136
     :cond_35
     invoke-virtual {p0, v3, p1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
@@ -233,7 +358,7 @@
 
     move-result-object v0
 
-    .line 113
+    .line 137
     add-int/lit8 p1, p1, 0x1
 
     invoke-virtual {p0, p1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
@@ -244,19 +369,19 @@
 
     move-result-object p0
 
-    .line 114
+    .line 138
     invoke-static {}, Lcom/deepseek/chat/SecGuard;->getOrCreateKey()Ljavax/crypto/SecretKey;
 
     move-result-object p1
 
-    .line 115
+    .line 139
     const-string v3, "AES/GCM/NoPadding"
 
     invoke-static {v3}, Ljavax/crypto/Cipher;->getInstance(Ljava/lang/String;)Ljavax/crypto/Cipher;
 
     move-result-object v3
 
-    .line 116
+    .line 140
     new-instance v4, Ljavax/crypto/spec/GCMParameterSpec;
 
     const/16 v5, 0x80
@@ -265,7 +390,7 @@
 
     invoke-virtual {v3, v2, p1, v4}, Ljavax/crypto/Cipher;->init(ILjava/security/Key;Ljava/security/spec/AlgorithmParameterSpec;)V
 
-    .line 117
+    .line 141
     new-instance p1, Ljava/lang/String;
 
     invoke-virtual {v3, p0}, Ljavax/crypto/Cipher;->doFinal([B)[B
@@ -280,47 +405,65 @@
 
     return-object p1
 
-    .line 108
+    .line 132
     :cond_68
     :goto_68
     return-object v1
 
-    .line 118
+    .line 142
     :catchall_69
     move-exception p0
 
-    .line 119
+    .line 143
     return-object v1
 
-    .line 104
+    .line 128
     :cond_6b
     :goto_6b
     return-object v1
 .end method
 
+.method public static init(Landroid/content/Context;)V
+    .registers 1
+
+    .line 30
+    if-eqz p0, :cond_8
+
+    .line 31
+    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object p0
+
+    sput-object p0, Lcom/deepseek/chat/SecGuard;->appCtx:Landroid/content/Context;
+
+    .line 33
+    :cond_8
+    return-void
+.end method
+
 .method public static isPublicUrl(Ljava/lang/String;)Z
     .registers 9
 
-    .line 28
+    .line 52
     const/4 v0, 0x0
 
     if-nez p0, :cond_4
 
     return v0
 
-    .line 30
+    .line 54
     :cond_4
     :try_start_4
     new-instance v1, Ljava/net/URL;
 
     invoke-direct {v1, p0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
 
-    .line 31
+    .line 55
     invoke-virtual {v1}, Ljava/net/URL;->getProtocol()Ljava/lang/String;
 
     move-result-object p0
 
-    .line 32
+    .line 56
     const-string v2, "http"
 
     invoke-virtual {v2, p0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
@@ -339,13 +482,13 @@
 
     return v0
 
-    .line 33
+    .line 57
     :cond_1e
     invoke-virtual {v1}, Ljava/net/URL;->getHost()Ljava/lang/String;
 
     move-result-object p0
 
-    .line 34
+    .line 58
     if-eqz p0, :cond_c3
 
     invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
@@ -356,13 +499,13 @@
 
     goto/16 :goto_c3
 
-    .line 35
+    .line 59
     :cond_2c
     invoke-virtual {p0}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
 
     move-result-object v1
 
-    .line 36
+    .line 60
     const-string v2, "localhost"
 
     invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -389,13 +532,13 @@
 
     goto/16 :goto_c2
 
-    .line 37
+    .line 61
     :cond_4a
     invoke-static {p0}, Ljava/net/InetAddress;->getAllByName(Ljava/lang/String;)[Ljava/net/InetAddress;
 
     move-result-object p0
 
-    .line 38
+    .line 62
     if-eqz p0, :cond_c1
 
     array-length v1, p0
@@ -404,7 +547,7 @@
 
     goto/16 :goto_c1
 
-    .line 39
+    .line 63
     :cond_55
     array-length v1, p0
 
@@ -417,7 +560,7 @@
 
     aget-object v4, p0, v2
 
-    .line 40
+    .line 64
     invoke-virtual {v4}, Ljava/net/InetAddress;->isLoopbackAddress()Z
 
     move-result v5
@@ -436,7 +579,7 @@
 
     if-nez v5, :cond_bf
 
-    .line 41
+    .line 65
     invoke-virtual {v4}, Ljava/net/InetAddress;->isSiteLocalAddress()Z
 
     move-result v5
@@ -451,13 +594,13 @@
 
     goto :goto_bf
 
-    .line 44
+    .line 68
     :cond_7b
     invoke-virtual {v4}, Ljava/net/InetAddress;->getAddress()[B
 
     move-result-object v4
 
-    .line 45
+    .line 69
     const/16 v5, 0xfe
 
     if-eqz v4, :cond_aa
@@ -468,7 +611,7 @@
 
     if-ne v6, v7, :cond_aa
 
-    .line 46
+    .line 70
     aget-byte v6, v4, v0
 
     and-int/lit16 v6, v6, 0xff
@@ -477,7 +620,7 @@
 
     and-int/lit16 v3, v3, 0xff
 
-    .line 47
+    .line 71
     const/16 v4, 0x64
 
     if-ne v6, v4, :cond_9c
@@ -492,7 +635,7 @@
 
     return v0
 
-    .line 48
+    .line 72
     :cond_9c
     const/16 v4, 0xa9
 
@@ -502,7 +645,7 @@
 
     return v0
 
-    .line 49
+    .line 73
     :cond_a3
     if-eqz v6, :cond_a9
 
@@ -513,7 +656,7 @@
     :cond_a9
     return v0
 
-    .line 50
+    .line 74
     :cond_aa
     if-eqz v4, :cond_bb
 
@@ -523,14 +666,14 @@
 
     if-ne v3, v6, :cond_bb
 
-    .line 51
+    .line 75
     aget-byte v3, v4, v0
     :try_end_b3
     .catchall {:try_start_4 .. :try_end_b3} :catchall_c4
 
     and-int/lit16 v3, v3, 0xff
 
-    .line 52
+    .line 76
     and-int/2addr v3, v5
 
     const/16 v4, 0xfc
@@ -539,52 +682,52 @@
 
     return v0
 
-    .line 50
+    .line 74
     :cond_bb
     nop
 
-    .line 39
+    .line 63
     :cond_bc
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_57
 
-    .line 42
+    .line 66
     :cond_bf
     :goto_bf
     return v0
 
-    .line 55
+    .line 79
     :cond_c0
     return v3
 
-    .line 38
+    .line 62
     :cond_c1
     :goto_c1
     return v0
 
-    .line 36
+    .line 60
     :cond_c2
     :goto_c2
     return v0
 
-    .line 34
+    .line 58
     :cond_c3
     :goto_c3
     return v0
 
-    .line 56
+    .line 80
     :catchall_c4
     move-exception p0
 
-    .line 57
+    .line 81
     return v0
 .end method
 
 .method public static putSecret(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z
     .registers 8
 
-    .line 80
+    .line 104
     const/4 v0, 0x0
 
     if-eqz p0, :cond_78
@@ -599,7 +742,7 @@
 
     goto :goto_78
 
-    .line 81
+    .line 105
     :cond_c
     const-string v1, "dfy_vault"
 
@@ -607,7 +750,7 @@
 
     move-result-object p0
 
-    .line 82
+    .line 106
     const/4 v1, 0x1
 
     if-eqz p2, :cond_6c
@@ -620,29 +763,29 @@
 
     goto :goto_6c
 
-    .line 87
+    .line 111
     :cond_1c
     :try_start_1c
     invoke-static {}, Lcom/deepseek/chat/SecGuard;->getOrCreateKey()Ljavax/crypto/SecretKey;
 
     move-result-object v2
 
-    .line 88
+    .line 112
     const-string v3, "AES/GCM/NoPadding"
 
     invoke-static {v3}, Ljavax/crypto/Cipher;->getInstance(Ljava/lang/String;)Ljavax/crypto/Cipher;
 
     move-result-object v3
 
-    .line 89
+    .line 113
     invoke-virtual {v3, v1, v2}, Ljavax/crypto/Cipher;->init(ILjava/security/Key;)V
 
-    .line 90
+    .line 114
     invoke-virtual {v3}, Ljavax/crypto/Cipher;->getIV()[B
 
     move-result-object v2
 
-    .line 91
+    .line 115
     sget-object v4, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p2, v4}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
@@ -653,17 +796,17 @@
 
     move-result-object p2
 
-    .line 92
+    .line 116
     nop
 
-    .line 93
+    .line 117
     const/4 v3, 0x2
 
     invoke-static {v2, v3}, Landroid/util/Base64;->encodeToString([BI)Ljava/lang/String;
 
     move-result-object v2
 
-    .line 95
+    .line 119
     invoke-static {p2, v3}, Landroid/util/Base64;->encodeToString([BI)Ljava/lang/String;
 
     move-result-object p2
@@ -696,7 +839,7 @@
 
     move-result-object p2
 
-    .line 96
+    .line 120
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
@@ -709,17 +852,17 @@
     :try_end_69
     .catchall {:try_start_1c .. :try_end_69} :catchall_6a
 
-    .line 97
+    .line 121
     return v1
 
-    .line 98
+    .line 122
     :catchall_6a
     move-exception p0
 
-    .line 99
+    .line 123
     return v0
 
-    .line 83
+    .line 107
     :cond_6c
     :goto_6c
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -732,10 +875,10 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 84
+    .line 108
     return v1
 
-    .line 80
+    .line 104
     :cond_78
     :goto_78
     return v0

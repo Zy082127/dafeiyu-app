@@ -37,6 +37,20 @@
 
 
 # virtual methods
+.method public downloadDash(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+    .registers 5
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    iget-object v0, p0, Lcom/deepseek/chat/MainActivity$NativeBridge;->this$0:Lcom/deepseek/chat/MainActivity;
+
+    invoke-static {v0, p1, p2, p3}, Lcom/deepseek/chat/DashMuxer;->start(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+
+    move-result p1
+
+    return p1
+.end method
+
 .method public downloadVideo(Ljava/lang/String;Ljava/lang/String;)Z
     .registers 5
     .annotation runtime Landroid/webkit/JavascriptInterface;

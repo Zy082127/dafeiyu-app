@@ -1,0 +1,33 @@
+name: Sync Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.2)'
+        required: true
+        default: 'v1.2'
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload APK to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          if [ ! -f dafeiyu-app.apk ]; then
+            echo "dafeiyu-app.apk not found"
+            exit 1
+          fi
+          gh release upload "$TAG" "dafeiyu-app.apk#大肥鱼-${TAG}.apk" --clobber

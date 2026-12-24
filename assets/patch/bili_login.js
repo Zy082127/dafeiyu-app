@@ -267,14 +267,35 @@
               if (!mask) return;
               var d = (r && r.data) || {};
               if (d.code === 0) {
+                var finishOk = function () {
+                  setStatus('登录成功！已加密保存 SESSDATA，1080P 已解锁', '#10b981');
+                  setTimeout(function () {
+                    closeModal();
+                    if (typeof onSuccess === 'function') onSuccess();
+                  }, 900);
+                };
                 var sess = extractSess(d.url);
-                if (!sess) { setStatus('登录成功但未提取到 SESSDATA，请手动填写', '#ef4444'); return; }
-                localStorage.setItem(LS_SESS, sess);
-                setStatus('登录成功！已加密保存 SESSDATA，1080P 已解锁', '#10b981');
-                setTimeout(function () {
-                  closeModal();
-                  if (typeof onSuccess === 'function') onSuccess();
-                }, 900);
+                if (sess) {
+                  localStorage.setItem(LS_SESS, sess);
+                  finishOk();
+                  return;
+                }
+                /* LocalProxy 已在原生层自动捕获 passport.bilibili.com 响应头 Set-Cookie 中的 SESSDATA */
+                if (localStorage.getItem(LS_SESS)) {
+                  finishOk();
+                  return;
+                }
+                if (d.url && /^https?:\/\//i.test(d.url)) {
+                  setStatus('登录成功，正在同步登录态…', '#4d6bfe');
+                  fetch(proxy(d.url), { cache: 'no-store' }).then(function () {
+                    if (localStorage.getItem(LS_SESS)) finishOk();
+                    else setStatus('登录成功但未提取到 SESSDATA，请手动填写', '#ef4444');
+                  }, function () {
+                    setStatus('登录成功但未提取到 SESSDATA，请手动填写', '#ef4444');
+                  });
+                  return;
+                }
+                setStatus('登录成功但未提取到 SESSDATA，请手动填写', '#ef4444');
                 return;
               }
               if (d.code === 86090) {

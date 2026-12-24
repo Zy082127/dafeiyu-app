@@ -1164,6 +1164,8 @@
 
     move-result v3
 
+    invoke-static {v15}, Lcom/deepseek/chat/SecGuard;->captureBiliCookie(Ljava/net/HttpURLConnection;)V
+
     const-string v4, "resolve"
 
     .line 212

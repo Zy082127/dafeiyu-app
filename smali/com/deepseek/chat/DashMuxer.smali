@@ -4,14 +4,14 @@
 
 
 # static fields
-.field private static final UA:Ljava/lang/String; = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+.field private static final UA:Ljava/lang/String; = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
 
 # direct methods
-.method static bridge synthetic -$$Nest$smdownloadTo(Ljava/lang/String;Ljava/io/File;)V
+.method static bridge synthetic -$$Nest$smdownloadAny([Ljava/lang/String;Ljava/io/File;)V
     .registers 2
 
-    invoke-static {p0, p1}, Lcom/deepseek/chat/DashMuxer;->downloadTo(Ljava/lang/String;Ljava/io/File;)V
+    invoke-static {p0, p1}, Lcom/deepseek/chat/DashMuxer;->downloadAny([Ljava/lang/String;Ljava/io/File;)V
 
     return-void
 .end method
@@ -52,7 +52,7 @@
 .method private static copyTrack(Landroid/media/MediaExtractor;Landroid/media/MediaMuxer;ILjava/nio/ByteBuffer;Landroid/media/MediaCodec$BufferInfo;)V
     .registers 8
 
-    .line 145
+    .line 173
     nop
 
     :goto_1
@@ -62,32 +62,32 @@
 
     move-result v1
 
-    .line 146
+    .line 174
     if-gez v1, :cond_9
 
-    .line 155
+    .line 183
     return-void
 
-    .line 147
+    .line 175
     :cond_9
     iput v0, p4, Landroid/media/MediaCodec$BufferInfo;->offset:I
 
-    .line 148
+    .line 176
     iput v1, p4, Landroid/media/MediaCodec$BufferInfo;->size:I
 
-    .line 149
+    .line 177
     invoke-virtual {p0}, Landroid/media/MediaExtractor;->getSampleTime()J
 
     move-result-wide v1
 
     iput-wide v1, p4, Landroid/media/MediaCodec$BufferInfo;->presentationTimeUs:J
 
-    .line 150
+    .line 178
     invoke-virtual {p0}, Landroid/media/MediaExtractor;->getSampleFlags()I
 
     move-result v1
 
-    .line 151
+    .line 179
     const/4 v2, 0x1
 
     and-int/2addr v1, v2
@@ -99,18 +99,18 @@
     :cond_1c
     iput v0, p4, Landroid/media/MediaCodec$BufferInfo;->flags:I
 
-    .line 152
+    .line 180
     invoke-virtual {p1, p2, p3, p4}, Landroid/media/MediaMuxer;->writeSampleData(ILjava/nio/ByteBuffer;Landroid/media/MediaCodec$BufferInfo;)V
 
-    .line 153
+    .line 181
     invoke-virtual {p0}, Landroid/media/MediaExtractor;->advance()Z
 
-    .line 154
+    .line 182
     goto :goto_1
 .end method
 
-.method private static downloadTo(Ljava/lang/String;Ljava/io/File;)V
-    .registers 6
+.method private static downloadAny([Ljava/lang/String;Ljava/io/File;)V
+    .registers 7
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/lang/Exception;
@@ -118,206 +118,321 @@
     .end annotation
 
     .line 73
-    new-instance v0, Ljava/net/URL;
+    new-instance v0, Ljava/lang/Exception;
 
-    invoke-direct {v0, p0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+    const-string v1, "\u65e0\u53ef\u7528\u8282\u70b9"
 
-    invoke-virtual {v0}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
-
-    move-result-object p0
-
-    check-cast p0, Ljava/net/HttpURLConnection;
+    invoke-direct {v0, v1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
 
     .line 74
-    const-string v0, "GET"
+    array-length v1, p0
 
-    invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
+    const/4 v2, 0x0
+
+    :goto_9
+    if-ge v2, v1, :cond_26
+
+    aget-object v3, p0, v2
 
     .line 75
-    const/16 v0, 0x4e20
+    if-eqz v3, :cond_14
 
-    invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
+    invoke-virtual {v3}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v3
+
+    goto :goto_16
+
+    :cond_14
+    const-string v3, ""
 
     .line 76
-    const v0, 0xea60
+    :goto_16
+    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
 
-    invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
+    move-result v4
 
-    .line 77
-    const/4 v0, 0x1
+    if-eqz v4, :cond_1d
 
-    invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
+    goto :goto_23
 
     .line 78
-    const-string v0, "Referer"
-
-    const-string v1, "https://www.bilibili.com/"
-
-    invoke-virtual {p0, v0, v1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+    :cond_1d
+    :try_start_1d
+    invoke-static {v3, p1}, Lcom/deepseek/chat/DashMuxer;->downloadTo(Ljava/lang/String;Ljava/io/File;)V
+    :try_end_20
+    .catch Ljava/lang/Exception; {:try_start_1d .. :try_end_20} :catch_21
 
     .line 79
-    const-string v0, "User-Agent"
-
-    const-string v1, "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
-
-    invoke-virtual {p0, v0, v1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
 
     .line 80
-    const-string v0, "Accept"
-
-    const-string v1, "*/*"
-
-    invoke-virtual {p0, v0, v1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+    :catch_21
+    move-exception v0
 
     .line 81
-    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->getResponseCode()I
+    nop
 
-    move-result v0
+    .line 74
+    :goto_23
+    add-int/lit8 v2, v2, 0x1
 
-    .line 82
-    const/16 v1, 0xc8
+    goto :goto_9
 
-    if-lt v0, v1, :cond_81
+    .line 84
+    :cond_26
+    throw v0
+.end method
 
-    const/16 v1, 0x12c
+.method private static downloadTo(Ljava/lang/String;Ljava/io/File;)V
+    .registers 8
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
 
-    if-ge v0, v1, :cond_81
+    .line 88
+    nop
 
-    .line 86
-    :try_start_40
-    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
+    .line 89
+    const/4 v0, 0x0
 
-    move-result-object v0
-    :try_end_44
-    .catchall {:try_start_40 .. :try_end_44} :catchall_7c
+    move v1, v0
 
-    :try_start_44
+    :goto_3
+    const/4 v2, 0x5
+
+    if-ge v1, v2, :cond_f8
+
+    .line 90
+    new-instance v2, Ljava/net/URL;
+
+    invoke-direct {v2, p0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v2}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
+
+    move-result-object v2
+
+    check-cast v2, Ljava/net/HttpURLConnection;
+
+    .line 91
+    const-string v3, "GET"
+
+    invoke-virtual {v2, v3}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
+
+    .line 92
+    const/16 v3, 0x4e20
+
+    invoke-virtual {v2, v3}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
+
+    .line 93
+    const v3, 0xea60
+
+    invoke-virtual {v2, v3}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
+
+    .line 94
+    invoke-virtual {v2, v0}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
+
+    .line 95
+    const-string v3, "Referer"
+
+    const-string v4, "https://www.bilibili.com/"
+
+    invoke-virtual {v2, v3, v4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 96
+    const-string v3, "Origin"
+
+    const-string v4, "https://www.bilibili.com"
+
+    invoke-virtual {v2, v3, v4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 97
+    const-string v3, "User-Agent"
+
+    const-string v4, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+    invoke-virtual {v2, v3, v4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 98
+    const-string v3, "Accept"
+
+    const-string v4, "*/*"
+
+    invoke-virtual {v2, v3, v4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 99
+    invoke-virtual {v2}, Ljava/net/HttpURLConnection;->getResponseCode()I
+
+    move-result v3
+
+    .line 100
+    const/16 v4, 0x12d
+
+    const-string v5, "HTTP "
+
+    if-eq v3, v4, :cond_bd
+
+    const/16 v4, 0x12e
+
+    if-eq v3, v4, :cond_bd
+
+    const/16 v4, 0x12f
+
+    if-eq v3, v4, :cond_bd
+
+    const/16 v4, 0x133
+
+    if-eq v3, v4, :cond_bd
+
+    const/16 v4, 0x134
+
+    if-ne v3, v4, :cond_5b
+
+    goto :goto_bd
+
+    .line 107
+    :cond_5b
+    const/16 p0, 0xc8
+
+    if-lt v3, p0, :cond_a3
+
+    const/16 p0, 0x12c
+
+    if-ge v3, p0, :cond_a3
+
+    .line 111
+    :try_start_63
+    invoke-virtual {v2}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
+
+    move-result-object p0
+    :try_end_67
+    .catchall {:try_start_63 .. :try_end_67} :catchall_9e
+
+    :try_start_67
     new-instance v1, Ljava/io/FileOutputStream;
 
     invoke-direct {v1, p1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
-    :try_end_49
-    .catchall {:try_start_44 .. :try_end_49} :catchall_70
+    :try_end_6c
+    .catchall {:try_start_67 .. :try_end_6c} :catchall_92
 
-    .line 87
+    .line 112
     const p1, 0x8000
 
-    :try_start_4c
+    :try_start_6f
     new-array p1, p1, [B
 
-    .line 89
-    :goto_4e
-    invoke-virtual {v0, p1}, Ljava/io/InputStream;->read([B)I
+    .line 114
+    :goto_71
+    invoke-virtual {p0, p1}, Ljava/io/InputStream;->read([B)I
 
-    move-result v2
+    move-result v3
 
-    if-lez v2, :cond_59
+    if-lez v3, :cond_7b
 
-    .line 90
-    const/4 v3, 0x0
+    .line 115
+    invoke-virtual {v1, p1, v0, v3}, Ljava/io/FileOutputStream;->write([BII)V
+    :try_end_7a
+    .catchall {:try_start_6f .. :try_end_7a} :catchall_88
 
-    invoke-virtual {v1, p1, v3, v2}, Ljava/io/FileOutputStream;->write([BII)V
-    :try_end_58
-    .catchall {:try_start_4c .. :try_end_58} :catchall_66
+    goto :goto_71
 
-    goto :goto_4e
-
-    .line 92
-    :cond_59
-    :try_start_59
+    .line 117
+    :cond_7b
+    :try_start_7b
     invoke-virtual {v1}, Ljava/io/FileOutputStream;->close()V
-    :try_end_5c
-    .catchall {:try_start_59 .. :try_end_5c} :catchall_70
+    :try_end_7e
+    .catchall {:try_start_7b .. :try_end_7e} :catchall_92
 
-    if-eqz v0, :cond_61
+    if-eqz p0, :cond_83
 
-    :try_start_5e
-    invoke-virtual {v0}, Ljava/io/InputStream;->close()V
-    :try_end_61
-    .catchall {:try_start_5e .. :try_end_61} :catchall_7c
+    :try_start_80
+    invoke-virtual {p0}, Ljava/io/InputStream;->close()V
+    :try_end_83
+    .catchall {:try_start_80 .. :try_end_83} :catchall_9e
 
-    .line 93
-    :cond_61
-    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
+    .line 118
+    :cond_83
+    invoke-virtual {v2}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 94
+    .line 119
     nop
 
-    .line 95
+    .line 120
     return-void
 
-    .line 86
-    :catchall_66
+    .line 111
+    :catchall_88
     move-exception p1
 
-    :try_start_67
+    :try_start_89
     invoke-virtual {v1}, Ljava/io/FileOutputStream;->close()V
-    :try_end_6a
-    .catchall {:try_start_67 .. :try_end_6a} :catchall_6b
+    :try_end_8c
+    .catchall {:try_start_89 .. :try_end_8c} :catchall_8d
 
-    goto :goto_6f
+    goto :goto_91
 
-    :catchall_6b
-    move-exception v1
-
-    :try_start_6c
-    invoke-virtual {p1, v1}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
-
-    :goto_6f
-    throw p1
-    :try_end_70
-    .catchall {:try_start_6c .. :try_end_70} :catchall_70
-
-    :catchall_70
-    move-exception p1
-
-    if-eqz v0, :cond_7b
-
-    :try_start_73
-    invoke-virtual {v0}, Ljava/io/InputStream;->close()V
-    :try_end_76
-    .catchall {:try_start_73 .. :try_end_76} :catchall_77
-
-    goto :goto_7b
-
-    :catchall_77
+    :catchall_8d
     move-exception v0
 
-    :try_start_78
+    :try_start_8e
     invoke-virtual {p1, v0}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
 
-    :cond_7b
-    :goto_7b
+    :goto_91
     throw p1
-    :try_end_7c
-    .catchall {:try_start_78 .. :try_end_7c} :catchall_7c
+    :try_end_92
+    .catchall {:try_start_8e .. :try_end_92} :catchall_92
 
-    .line 93
-    :catchall_7c
+    :catchall_92
     move-exception p1
 
-    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
+    if-eqz p0, :cond_9d
 
-    .line 94
+    :try_start_95
+    invoke-virtual {p0}, Ljava/io/InputStream;->close()V
+    :try_end_98
+    .catchall {:try_start_95 .. :try_end_98} :catchall_99
+
+    goto :goto_9d
+
+    :catchall_99
+    move-exception p0
+
+    :try_start_9a
+    invoke-virtual {p1, p0}, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
+
+    :cond_9d
+    :goto_9d
     throw p1
+    :try_end_9e
+    .catchall {:try_start_9a .. :try_end_9e} :catchall_9e
 
-    .line 83
-    :cond_81
-    invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
+    .line 118
+    :catchall_9e
+    move-exception p0
 
-    .line 84
+    invoke-virtual {v2}, Ljava/net/HttpURLConnection;->disconnect()V
+
+    .line 119
+    throw p0
+
+    .line 108
+    :cond_a3
+    invoke-virtual {v2}, Ljava/net/HttpURLConnection;->disconnect()V
+
+    .line 109
     new-instance p0, Ljava/lang/Exception;
 
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v1, "HTTP "
-
-    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object p1
 
-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
     move-result-object p1
 
@@ -328,35 +443,111 @@
     invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
 
     throw p0
+
+    .line 101
+    :cond_bd
+    :goto_bd
+    const-string v4, "Location"
+
+    invoke-virtual {v2, v4}, Ljava/net/HttpURLConnection;->getHeaderField(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    .line 102
+    invoke-virtual {v2}, Ljava/net/HttpURLConnection;->disconnect()V
+
+    .line 103
+    if-eqz v4, :cond_e1
+
+    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v2
+
+    if-nez v2, :cond_e1
+
+    .line 104
+    new-instance v2, Ljava/net/URL;
+
+    new-instance v3, Ljava/net/URL;
+
+    invoke-direct {v3, p0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+
+    invoke-direct {v2, v3, v4}, Ljava/net/URL;-><init>(Ljava/net/URL;Ljava/lang/String;)V
+
+    invoke-virtual {v2}, Ljava/net/URL;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    .line 105
+    nop
+
+    .line 89
+    add-int/lit8 v1, v1, 0x1
+
+    goto/16 :goto_3
+
+    .line 103
+    :cond_e1
+    new-instance p0, Ljava/lang/Exception;
+
+    new-instance p1, Ljava/lang/StringBuilder;
+
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {p1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+
+    throw p0
+
+    .line 122
+    :cond_f8
+    new-instance p0, Ljava/lang/Exception;
+
+    const-string p1, "\u91cd\u5b9a\u5411\u6b21\u6570\u8fc7\u591a"
+
+    invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+
+    throw p0
 .end method
 
 .method private static findTrack(Landroid/media/MediaExtractor;Ljava/lang/String;)I
     .registers 6
 
-    .line 134
+    .line 162
     invoke-virtual {p0}, Landroid/media/MediaExtractor;->getTrackCount()I
 
     move-result v0
 
-    .line 135
+    .line 163
     const/4 v1, 0x0
 
     :goto_5
     if-ge v1, v0, :cond_1d
 
-    .line 136
+    .line 164
     invoke-virtual {p0, v1}, Landroid/media/MediaExtractor;->getTrackFormat(I)Landroid/media/MediaFormat;
 
     move-result-object v2
 
-    .line 137
+    .line 165
     const-string v3, "mime"
 
     invoke-virtual {v2, v3}, Landroid/media/MediaFormat;->getString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
 
-    .line 138
+    .line 166
     if-eqz v2, :cond_1a
 
     invoke-virtual {v2, p1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
@@ -367,13 +558,13 @@
 
     return v1
 
-    .line 135
+    .line 163
     :cond_1a
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_5
 
-    .line 140
+    .line 168
     :cond_1d
     const/4 p0, -0x1
 
@@ -388,20 +579,20 @@
         }
     .end annotation
 
-    .line 98
+    .line 126
     new-instance v0, Landroid/media/MediaExtractor;
 
     invoke-direct {v0}, Landroid/media/MediaExtractor;-><init>()V
 
-    .line 99
+    .line 127
     new-instance v1, Landroid/media/MediaExtractor;
 
     invoke-direct {v1}, Landroid/media/MediaExtractor;-><init>()V
 
-    .line 100
+    .line 128
     nop
 
-    .line 102
+    .line 130
     const/4 v2, 0x0
 
     :try_start_c
@@ -411,39 +602,39 @@
 
     invoke-virtual {v0, p0}, Landroid/media/MediaExtractor;->setDataSource(Ljava/lang/String;)V
 
-    .line 103
+    .line 131
     invoke-virtual {p1}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
 
     move-result-object p0
 
     invoke-virtual {v1, p0}, Landroid/media/MediaExtractor;->setDataSource(Ljava/lang/String;)V
 
-    .line 104
+    .line 132
     const-string p0, "video/"
 
     invoke-static {v0, p0}, Lcom/deepseek/chat/DashMuxer;->findTrack(Landroid/media/MediaExtractor;Ljava/lang/String;)I
 
     move-result p0
 
-    .line 105
+    .line 133
     const-string p1, "audio/"
 
     invoke-static {v1, p1}, Lcom/deepseek/chat/DashMuxer;->findTrack(Landroid/media/MediaExtractor;Ljava/lang/String;)I
 
     move-result p1
 
-    .line 106
+    .line 134
     if-ltz p0, :cond_7b
 
-    .line 107
+    .line 135
     invoke-virtual {v0, p0}, Landroid/media/MediaExtractor;->selectTrack(I)V
 
-    .line 108
+    .line 136
     invoke-virtual {v0, p0}, Landroid/media/MediaExtractor;->getTrackFormat(I)Landroid/media/MediaFormat;
 
     move-result-object p0
 
-    .line 109
+    .line 137
     new-instance v3, Landroid/media/MediaMuxer;
 
     invoke-virtual {p2}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
@@ -456,22 +647,22 @@
     :try_end_39
     .catchall {:try_start_c .. :try_end_39} :catchall_83
 
-    .line 110
+    .line 138
     :try_start_39
     invoke-virtual {v3, p0}, Landroid/media/MediaMuxer;->addTrack(Landroid/media/MediaFormat;)I
 
     move-result p0
 
-    .line 111
+    .line 139
     nop
 
-    .line 112
+    .line 140
     if-ltz p1, :cond_4c
 
-    .line 113
+    .line 141
     invoke-virtual {v1, p1}, Landroid/media/MediaExtractor;->selectTrack(I)V
 
-    .line 114
+    .line 142
     invoke-virtual {v1, p1}, Landroid/media/MediaExtractor;->getTrackFormat(I)Landroid/media/MediaFormat;
 
     move-result-object p1
@@ -482,45 +673,45 @@
 
     goto :goto_4d
 
-    .line 112
+    .line 140
     :cond_4c
     const/4 p1, -0x1
 
-    .line 116
+    .line 144
     :goto_4d
     invoke-virtual {v3}, Landroid/media/MediaMuxer;->start()V
 
-    .line 117
+    .line 145
     const/high16 p2, 0x100000
 
     invoke-static {p2}, Ljava/nio/ByteBuffer;->allocate(I)Ljava/nio/ByteBuffer;
 
     move-result-object p2
 
-    .line 118
+    .line 146
     new-instance v2, Landroid/media/MediaCodec$BufferInfo;
 
     invoke-direct {v2}, Landroid/media/MediaCodec$BufferInfo;-><init>()V
 
-    .line 119
+    .line 147
     invoke-static {v0, v3, p0, p2, v2}, Lcom/deepseek/chat/DashMuxer;->copyTrack(Landroid/media/MediaExtractor;Landroid/media/MediaMuxer;ILjava/nio/ByteBuffer;Landroid/media/MediaCodec$BufferInfo;)V
 
-    .line 120
+    .line 148
     if-ltz p1, :cond_63
 
-    .line 121
+    .line 149
     invoke-static {v1, v3, p1, p2, v2}, Lcom/deepseek/chat/DashMuxer;->copyTrack(Landroid/media/MediaExtractor;Landroid/media/MediaMuxer;ILjava/nio/ByteBuffer;Landroid/media/MediaCodec$BufferInfo;)V
 
-    .line 123
+    .line 151
     :cond_63
     invoke-virtual {v3}, Landroid/media/MediaMuxer;->stop()V
     :try_end_66
     .catchall {:try_start_39 .. :try_end_66} :catchall_78
 
-    .line 125
+    .line 153
     nop
 
-    .line 126
+    .line 154
     :try_start_67
     invoke-virtual {v3}, Landroid/media/MediaMuxer;->release()V
     :try_end_6a
@@ -531,7 +722,7 @@
     :catchall_6b
     move-exception p0
 
-    .line 128
+    .line 156
     :goto_6c
     :try_start_6c
     invoke-virtual {v0}, Landroid/media/MediaExtractor;->release()V
@@ -543,7 +734,7 @@
     :catchall_70
     move-exception p0
 
-    .line 129
+    .line 157
     :goto_71
     :try_start_71
     invoke-virtual {v1}, Landroid/media/MediaExtractor;->release()V
@@ -555,14 +746,14 @@
     :catchall_75
     move-exception p0
 
-    .line 130
+    .line 158
     nop
 
-    .line 131
+    .line 159
     :goto_77
     return-void
 
-    .line 125
+    .line 153
     :catchall_78
     move-exception p0
 
@@ -570,7 +761,7 @@
 
     goto :goto_84
 
-    .line 106
+    .line 134
     :cond_7b
     :try_start_7b
     new-instance p0, Ljava/lang/Exception;
@@ -583,14 +774,14 @@
     :try_end_83
     .catchall {:try_start_7b .. :try_end_83} :catchall_83
 
-    .line 125
+    .line 153
     :catchall_83
     move-exception p0
 
     :goto_84
     if-eqz v2, :cond_8b
 
-    .line 126
+    .line 154
     :try_start_86
     invoke-virtual {v2}, Landroid/media/MediaMuxer;->release()V
     :try_end_89
@@ -601,7 +792,7 @@
     :catchall_8a
     move-exception p1
 
-    .line 128
+    .line 156
     :cond_8b
     :goto_8b
     :try_start_8b
@@ -614,7 +805,7 @@
     :catchall_8f
     move-exception p1
 
-    .line 129
+    .line 157
     :goto_90
     :try_start_90
     invoke-virtual {v1}, Landroid/media/MediaExtractor;->release()V
@@ -626,7 +817,7 @@
     :catchall_94
     move-exception p1
 
-    .line 130
+    .line 158
     :goto_95
     throw p0
 .end method
@@ -639,7 +830,7 @@
         }
     .end annotation
 
-    .line 158
+    .line 186
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x1d
@@ -650,36 +841,36 @@
 
     if-lt v0, v1, :cond_8d
 
-    .line 159
+    .line 187
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object p0
 
-    .line 160
+    .line 188
     new-instance v0, Landroid/content/ContentValues;
 
     invoke-direct {v0}, Landroid/content/ContentValues;-><init>()V
 
-    .line 161
+    .line 189
     const-string v1, "_display_name"
 
     invoke-virtual {v0, v1, p2}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 162
+    .line 190
     const-string p2, "mime_type"
 
     const-string v1, "video/mp4"
 
     invoke-virtual {v0, p2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 163
+    .line 191
     const-string p2, "relative_path"
 
     const-string v1, "DCIM/bili"
 
     invoke-virtual {v0, p2, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 164
+    .line 192
     const/4 p2, 0x1
 
     invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -690,17 +881,17 @@
 
     invoke-virtual {v0, v1, p2}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 165
+    .line 193
     sget-object p2, Landroid/provider/MediaStore$Video$Media;->EXTERNAL_CONTENT_URI:Landroid/net/Uri;
 
     invoke-virtual {p0, p2, v0}, Landroid/content/ContentResolver;->insert(Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;
 
     move-result-object p2
 
-    .line 166
+    .line 194
     if-eqz p2, :cond_85
 
-    .line 167
+    .line 195
     new-instance v4, Ljava/io/FileInputStream;
 
     invoke-direct {v4, p1}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
@@ -712,14 +903,14 @@
     :try_end_41
     .catchall {:try_start_3d .. :try_end_41} :catchall_7b
 
-    .line 168
+    .line 196
     if-eqz p1, :cond_68
 
-    .line 169
+    .line 197
     :try_start_43
     new-array v2, v2, [B
 
-    .line 171
+    .line 199
     :goto_45
     invoke-virtual {v4, v2}, Ljava/io/InputStream;->read([B)I
 
@@ -733,7 +924,7 @@
 
     goto :goto_45
 
-    .line 172
+    .line 200
     :cond_4f
     if-eqz p1, :cond_54
 
@@ -745,31 +936,31 @@
     :cond_54
     invoke-virtual {v4}, Ljava/io/InputStream;->close()V
 
-    .line 173
+    .line 201
     invoke-virtual {v0}, Landroid/content/ContentValues;->clear()V
 
-    .line 174
+    .line 202
     invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object p1
 
     invoke-virtual {v0, v1, p1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
 
-    .line 175
+    .line 203
     const/4 p1, 0x0
 
     invoke-virtual {p0, p2, v0, p1, p1}, Landroid/content/ContentResolver;->update(Landroid/net/Uri;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
 
-    .line 176
+    .line 204
     goto :goto_c4
 
-    .line 167
+    .line 195
     :catchall_66
     move-exception p0
 
     goto :goto_70
 
-    .line 168
+    .line 196
     :cond_68
     :try_start_68
     new-instance p0, Ljava/lang/Exception;
@@ -782,7 +973,7 @@
     :try_end_70
     .catchall {:try_start_68 .. :try_end_70} :catchall_66
 
-    .line 167
+    .line 195
     :goto_70
     if-eqz p1, :cond_7a
 
@@ -823,7 +1014,7 @@
     :goto_84
     throw p0
 
-    .line 166
+    .line 194
     :cond_85
     new-instance p0, Ljava/lang/Exception;
 
@@ -833,7 +1024,7 @@
 
     throw p0
 
-    .line 177
+    .line 205
     :cond_8d
     new-instance p0, Ljava/io/File;
 
@@ -847,7 +1038,7 @@
 
     invoke-direct {p0, v0, v1}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 178
+    .line 206
     invoke-virtual {p0}, Ljava/io/File;->exists()Z
 
     move-result v0
@@ -856,13 +1047,13 @@
 
     invoke-virtual {p0}, Ljava/io/File;->mkdirs()Z
 
-    .line 179
+    .line 207
     :cond_a3
     new-instance v0, Ljava/io/File;
 
     invoke-direct {v0, p0, p2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 180
+    .line 208
     new-instance p0, Ljava/io/FileInputStream;
 
     invoke-direct {p0, p1}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
@@ -874,11 +1065,11 @@
     :try_end_b2
     .catchall {:try_start_ad .. :try_end_b2} :catchall_cf
 
-    .line 181
+    .line 209
     :try_start_b2
     new-array p2, v2, [B
 
-    .line 183
+    .line 211
     :goto_b4
     invoke-virtual {p0, p2}, Ljava/io/InputStream;->read([B)I
 
@@ -892,7 +1083,7 @@
 
     goto :goto_b4
 
-    .line 184
+    .line 212
     :cond_be
     :try_start_be
     invoke-virtual {p1}, Ljava/io/OutputStream;->close()V
@@ -901,11 +1092,11 @@
 
     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
 
-    .line 186
+    .line 214
     :goto_c4
     return-void
 
-    .line 180
+    .line 208
     :catchall_c5
     move-exception p2
 
@@ -976,7 +1167,7 @@
     move-result-object p3
 
     .line 45
-    const-string v0, "\u5f00\u59cb\u4e0b\u8f7d\u5e76\u5408\u5e76\u9ad8\u6e05\u89c6\u9891\u2026"
+    const-string v0, "\u5f00\u59cb\u4e0b\u8f7d\u5e76\u5408\u5e76 1080P \u89c6\u9891\u2026"
 
     invoke-static {p0, v0}, Lcom/deepseek/chat/DashMuxer;->toast(Landroid/content/Context;Ljava/lang/String;)V
 

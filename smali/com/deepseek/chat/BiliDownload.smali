@@ -228,11 +228,41 @@
 
     invoke-virtual {v9, v11}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
-    move-result v9
+    move-result v11
 
-    if-eqz v9, :cond_56
+    if-eqz v11, :cond_dfy_tw
 
     goto :goto_59
+
+    :cond_dfy_tw
+    const-string v11, "twimg.com"
+
+    invoke-virtual {v9, v11}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v11
+
+    if-nez v11, :cond_dfy_x
+
+    const-string v11, "x.com"
+
+    invoke-virtual {v9, v11}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v11
+
+    if-nez v11, :cond_dfy_x
+
+    const-string v11, "twitter.com"
+
+    invoke-virtual {v9, v11}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v11
+
+    if-eqz v11, :cond_56
+
+    :cond_dfy_x
+    const-string v9, "https://x.com/"
+
+    goto :goto_5b
 
     :cond_56
     const-string v9, "https://www.bilibili.com/"

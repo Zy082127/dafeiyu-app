@@ -440,7 +440,7 @@
 
     .line 95
     :try_start_e8
-    invoke-static {v5, v10}, Lcom/deepseek/chat/BiliDownload;->copy(Ljava/io/InputStream;Ljava/io/OutputStream;)V
+    invoke-static {p0, p1, v5, v10, p2}, Lcom/deepseek/chat/DlProgress;->copyWithProgress(Landroid/content/Context;Ljava/net/HttpURLConnection;Ljava/io/InputStream;Ljava/io/OutputStream;Ljava/lang/String;)V
     :try_end_eb
     .catchall {:try_start_e8 .. :try_end_eb} :catchall_103
 

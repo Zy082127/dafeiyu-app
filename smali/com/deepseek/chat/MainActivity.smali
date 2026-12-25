@@ -2121,6 +2121,7 @@
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
     invoke-static {p0}, Lcom/deepseek/chat/SecGuard;->init(Landroid/content/Context;)V
+    invoke-static {p0}, Lcom/deepseek/chat/DlProgress;->bindActivity(Landroid/app/Activity;)V
 
     .line 170
     new-instance p1, Lcom/deepseek/chat/LocalProxy;

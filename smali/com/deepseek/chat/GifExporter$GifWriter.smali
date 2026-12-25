@@ -26,17 +26,15 @@
 .method constructor <init>(Ljava/io/OutputStream;II)V
     .registers 4
 
-    .line 199
+    .line 209
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 200
     iput-object p1, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     iput p2, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->w:I
 
     iput p3, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->h:I
 
-    .line 201
     return-void
 .end method
 
@@ -48,7 +46,7 @@
         }
     .end annotation
 
-    .line 248
+    .line 224
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
@@ -57,10 +55,9 @@
 
     new-array v3, v2, [I
 
-    .line 249
     new-array v4, v2, [I
 
-    .line 250
+    .line 225
     const/4 v5, 0x0
 
     move v6, v5
@@ -76,32 +73,28 @@
 
     goto :goto_c
 
-    .line 252
+    .line 226
     :cond_14
     nop
 
-    .line 253
+    .line 227
     const/16 v6, 0xff
 
     new-array v8, v6, [B
 
-    .line 254
-    nop
-
-    .line 257
+    .line 228
     move v12, v5
 
     const/16 v11, 0x9
 
     const/16 v13, 0x100
 
-    .line 258
-    :goto_1f
+    .line 229
+    :goto_1e
     const/16 v14, 0x8
 
-    if-lt v11, v14, :cond_3e
+    if-lt v11, v14, :cond_3d
 
-    .line 259
     add-int/lit8 v14, v12, 0x1
 
     and-int/lit16 v15, v13, 0xff
@@ -114,8 +107,7 @@
 
     add-int/lit8 v11, v11, -0x8
 
-    .line 260
-    if-ne v14, v6, :cond_3c
+    if-ne v14, v6, :cond_3b
 
     iget-object v12, v0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
@@ -127,20 +119,20 @@
 
     move v12, v5
 
-    goto :goto_1f
+    goto :goto_1e
 
-    :cond_3c
+    :cond_3b
     move v12, v14
 
-    goto :goto_1f
+    goto :goto_1e
 
-    .line 263
-    :cond_3e
+    .line 230
+    :cond_3d
     aget-byte v15, v1, v5
 
     and-int/2addr v15, v6
 
-    .line 264
+    .line 231
     const/16 v16, 0x200
 
     const/16 v17, 0x102
@@ -155,93 +147,87 @@
 
     const/16 v9, 0x9
 
-    :goto_4f
+    :goto_4e
     array-length v5, v1
 
-    if-ge v10, v5, :cond_113
+    if-ge v10, v5, :cond_112
 
-    .line 265
+    .line 232
     aget-byte v5, v1, v10
 
     and-int/2addr v5, v6
 
-    .line 266
     shl-int/lit8 v21, v15, 0x8
 
     or-int v6, v21, v5
 
-    .line 267
     shl-int/lit8 v21, v5, 0x4
 
     xor-int v14, v21, v15
 
     rem-int/2addr v14, v2
 
-    .line 268
-    if-gez v14, :cond_62
+    .line 233
+    if-gez v14, :cond_61
 
     add-int/lit16 v14, v14, 0x138b
 
-    .line 269
-    :cond_62
+    .line 234
+    :cond_61
     nop
 
-    .line 270
-    :goto_63
+    .line 235
+    :goto_62
     aget v2, v3, v14
 
-    if-eq v2, v7, :cond_76
+    if-eq v2, v7, :cond_75
 
-    .line 271
     aget v2, v3, v14
 
-    if-ne v2, v6, :cond_70
+    if-ne v2, v6, :cond_6f
 
     aget v15, v4, v14
 
     move/from16 v2, v18
 
-    goto :goto_77
+    goto :goto_76
 
-    .line 272
-    :cond_70
+    :cond_6f
     add-int/lit8 v14, v14, 0x1
 
     const/16 v2, 0x138b
 
     rem-int/2addr v14, v2
 
-    goto :goto_63
+    goto :goto_62
 
-    .line 270
-    :cond_76
+    :cond_75
     const/4 v2, 0x0
 
-    .line 274
-    :goto_77
-    if-eqz v2, :cond_7f
+    .line 236
+    :goto_76
+    if-eqz v2, :cond_7e
 
     const/16 v6, 0x100
 
     const/16 v14, 0x138b
 
-    goto/16 :goto_109
+    goto/16 :goto_108
 
-    .line 277
-    :cond_7f
+    .line 237
+    :cond_7e
     shl-int v2, v15, v11
 
     or-int/2addr v2, v13
 
     add-int/2addr v11, v9
 
-    .line 278
-    :goto_83
+    .line 238
+    :goto_82
     const/16 v13, 0x8
 
-    if-lt v11, v13, :cond_a5
+    if-lt v11, v13, :cond_a4
 
-    .line 279
     add-int/lit8 v13, v12, 0x1
 
     and-int/lit16 v15, v2, 0xff
@@ -254,10 +240,9 @@
 
     add-int/lit8 v11, v11, -0x8
 
-    .line 280
     const/16 v12, 0xff
 
-    if-ne v13, v12, :cond_a3
+    if-ne v13, v12, :cond_a2
 
     iget-object v13, v0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
@@ -271,37 +256,34 @@
 
     const/4 v12, 0x0
 
-    goto :goto_83
+    goto :goto_82
 
-    :cond_a3
+    :cond_a2
     move v12, v13
 
-    goto :goto_83
+    goto :goto_82
 
-    .line 283
-    :cond_a5
+    .line 239
+    :cond_a4
     const/16 v13, 0x1000
 
     move/from16 v15, v19
 
-    if-ge v15, v13, :cond_cf
+    if-ge v15, v13, :cond_ce
 
-    .line 284
     aput v6, v3, v14
 
-    .line 285
     add-int/lit8 v6, v15, 0x1
 
     aput v15, v4, v14
 
-    .line 286
     move/from16 v13, v20
 
-    if-le v6, v13, :cond_c6
+    if-le v6, v13, :cond_c5
 
     const/16 v14, 0xc
 
-    if-ge v9, v14, :cond_c6
+    if-ge v9, v14, :cond_c5
 
     add-int/lit8 v9, v9, 0x1
 
@@ -315,10 +297,10 @@
 
     const/16 v14, 0x138b
 
-    goto :goto_107
+    goto :goto_106
 
-    .line 297
-    :cond_c6
+    .line 246
+    :cond_c5
     move/from16 v19, v6
 
     move/from16 v20, v13
@@ -327,10 +309,10 @@
 
     const/16 v14, 0x138b
 
-    goto :goto_107
+    goto :goto_106
 
-    .line 289
-    :cond_cf
+    .line 241
+    :cond_ce
     const/16 v6, 0x100
 
     shl-int v13, v6, v11
@@ -339,13 +321,12 @@
 
     add-int/2addr v11, v9
 
-    .line 290
-    :goto_d5
+    .line 242
+    :goto_d4
     const/16 v9, 0x8
 
-    if-lt v11, v9, :cond_f7
+    if-lt v11, v9, :cond_f6
 
-    .line 291
     add-int/lit8 v9, v12, 0x1
 
     and-int/lit16 v13, v2, 0xff
@@ -358,10 +339,9 @@
 
     add-int/lit8 v11, v11, -0x8
 
-    .line 292
     const/16 v12, 0xff
 
-    if-ne v9, v12, :cond_f5
+    if-ne v9, v12, :cond_f4
 
     iget-object v9, v0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
@@ -375,44 +355,44 @@
 
     const/4 v12, 0x0
 
-    goto :goto_d5
+    goto :goto_d4
 
-    :cond_f5
+    :cond_f4
     move v12, v9
 
-    goto :goto_d5
+    goto :goto_d4
 
-    .line 294
-    :cond_f7
+    .line 243
+    :cond_f6
     const/4 v9, 0x0
 
-    :goto_f8
+    :goto_f7
     const/16 v14, 0x138b
 
-    if-ge v9, v14, :cond_101
+    if-ge v9, v14, :cond_100
 
     aput v7, v3, v9
 
     add-int/lit8 v9, v9, 0x1
 
-    goto :goto_f8
+    goto :goto_f7
 
-    .line 295
-    :cond_101
+    .line 244
+    :cond_100
     move/from16 v20, v16
 
     move/from16 v19, v17
 
     const/16 v9, 0x9
 
-    .line 297
-    :goto_107
+    .line 246
+    :goto_106
     move v13, v2
 
     move v15, v5
 
-    .line 264
-    :goto_109
+    .line 231
+    :goto_108
     add-int/lit8 v10, v10, 0x1
 
     move v2, v14
@@ -423,27 +403,26 @@
 
     const/16 v14, 0x8
 
-    goto/16 :goto_4f
+    goto/16 :goto_4e
 
-    .line 301
-    :cond_113
+    .line 248
+    :cond_112
     const/16 v1, 0x101
 
     filled-new-array {v15, v1}, [I
 
     move-result-object v1
 
-    .line 302
     const/4 v15, 0x0
 
-    :goto_11a
+    :goto_119
     const/4 v2, 0x2
 
-    if-ge v15, v2, :cond_148
+    if-ge v15, v2, :cond_147
 
     aget v2, v1, v15
 
-    .line 303
+    .line 249
     shl-int/2addr v2, v11
 
     or-int/2addr v2, v13
@@ -452,13 +431,12 @@
 
     move v13, v2
 
-    .line 304
-    :goto_123
+    .line 250
+    :goto_122
     const/16 v2, 0x8
 
-    if-lt v11, v2, :cond_145
+    if-lt v11, v2, :cond_144
 
-    .line 305
     add-int/lit8 v3, v12, 0x1
 
     and-int/lit16 v4, v13, 0xff
@@ -471,10 +449,9 @@
 
     add-int/lit8 v11, v11, -0x8
 
-    .line 306
     const/16 v4, 0xff
 
-    if-ne v3, v4, :cond_143
+    if-ne v3, v4, :cond_142
 
     iget-object v3, v0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
@@ -488,24 +465,23 @@
 
     const/4 v12, 0x0
 
-    goto :goto_123
+    goto :goto_122
 
-    :cond_143
+    :cond_142
     move v12, v3
 
-    goto :goto_123
+    goto :goto_122
 
-    .line 302
-    :cond_145
+    .line 248
+    :cond_144
     add-int/lit8 v15, v15, 0x1
 
-    goto :goto_11a
+    goto :goto_119
 
-    .line 309
-    :cond_148
-    if-lez v11, :cond_153
+    .line 252
+    :cond_147
+    if-lez v11, :cond_152
 
-    .line 310
     add-int/lit8 v1, v12, 0x1
 
     const/16 v2, 0xff
@@ -518,9 +494,9 @@
 
     move v12, v1
 
-    .line 312
-    :cond_153
-    if-lez v12, :cond_160
+    .line 253
+    :cond_152
+    if-lez v12, :cond_15f
 
     iget-object v1, v0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
@@ -532,8 +508,8 @@
 
     invoke-virtual {v1, v8, v2, v12}, Ljava/io/OutputStream;->write([BII)V
 
-    .line 313
-    :cond_160
+    .line 254
+    :cond_15f
     return-void
 .end method
 
@@ -545,14 +521,13 @@
         }
     .end annotation
 
-    .line 204
+    .line 210
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     and-int/lit16 v1, p1, 0xff
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 205
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     shr-int/lit8 p1, p1, 0x8
@@ -561,7 +536,6 @@
 
     invoke-virtual {v0, p1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 206
     return-void
 .end method
 
@@ -575,19 +549,17 @@
         }
     .end annotation
 
-    .line 316
+    .line 255
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     const/16 v1, 0x3b
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 317
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     invoke-virtual {v0}, Ljava/io/OutputStream;->flush()V
 
-    .line 318
     return-void
 .end method
 
@@ -599,7 +571,7 @@
         }
     .end annotation
 
-    .line 231
+    .line 218
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     const/16 v1, 0x21
@@ -618,34 +590,29 @@
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 232
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 233
     invoke-direct {p0, p2}, Lcom/deepseek/chat/GifExporter$GifWriter;->u16(I)V
 
-    .line 234
     iget-object p2, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     const/4 v0, 0x0
 
     invoke-virtual {p2, v0}, Ljava/io/OutputStream;->write(I)V
 
-    .line 235
     iget-object p2, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     invoke-virtual {p2, v0}, Ljava/io/OutputStream;->write(I)V
 
-    .line 237
+    .line 219
     iget-object p2, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     const/16 v1, 0x2c
 
     invoke-virtual {p2, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 238
     invoke-direct {p0, v0}, Lcom/deepseek/chat/GifExporter$GifWriter;->u16(I)V
 
     invoke-direct {p0, v0}, Lcom/deepseek/chat/GifExporter$GifWriter;->u16(I)V
@@ -658,27 +625,24 @@
 
     invoke-direct {p0, p2}, Lcom/deepseek/chat/GifExporter$GifWriter;->u16(I)V
 
-    .line 239
     iget-object p2, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     invoke-virtual {p2, v0}, Ljava/io/OutputStream;->write(I)V
 
-    .line 241
     iget-object p2, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     const/16 v1, 0x8
 
     invoke-virtual {p2, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 242
+    .line 220
     invoke-direct {p0, p1}, Lcom/deepseek/chat/GifExporter$GifWriter;->lzwEncode([B)V
 
-    .line 243
     iget-object p1, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     invoke-virtual {p1, v0}, Ljava/io/OutputStream;->write(I)V
 
-    .line 244
+    .line 221
     return-void
 .end method
 
@@ -690,7 +654,7 @@
         }
     .end annotation
 
-    .line 209
+    .line 212
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     const-string v1, "GIF89a"
@@ -703,7 +667,6 @@
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write([B)V
 
-    .line 210
     iget v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->w:I
 
     invoke-direct {p0, v0}, Lcom/deepseek/chat/GifExporter$GifWriter;->u16(I)V
@@ -712,26 +675,23 @@
 
     invoke-direct {p0, v0}, Lcom/deepseek/chat/GifExporter$GifWriter;->u16(I)V
 
-    .line 211
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     const/16 v1, 0xf7
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 212
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     const/4 v1, 0x0
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 213
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write(I)V
 
-    .line 215
+    .line 213
     move v0, v1
 
     :goto_2a
@@ -739,19 +699,16 @@
 
     if-ge v0, v2, :cond_51
 
-    .line 216
     move v3, v1
 
     :goto_2e
     if-ge v3, v2, :cond_4e
 
-    .line 217
     move v4, v1
 
     :goto_31
     if-ge v4, v2, :cond_4b
 
-    .line 218
     iget-object v5, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     mul-int/lit8 v6, v0, 0x33
@@ -770,24 +727,21 @@
 
     invoke-virtual {v5, v6}, Ljava/io/OutputStream;->write(I)V
 
-    .line 217
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_31
 
-    .line 216
     :cond_4b
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_2e
 
-    .line 215
     :cond_4e
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_2a
 
-    .line 221
+    .line 214
     :cond_51
     nop
 
@@ -796,12 +750,10 @@
 
     if-ge v1, v0, :cond_6c
 
-    .line 222
     mul-int/lit16 v0, v1, 0xff
 
     div-int/lit8 v0, v0, 0x27
 
-    .line 223
     iget-object v2, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
     invoke-virtual {v2, v0}, Ljava/io/OutputStream;->write(I)V
@@ -814,12 +766,11 @@
 
     invoke-virtual {v2, v0}, Ljava/io/OutputStream;->write(I)V
 
-    .line 221
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_52
 
-    .line 226
+    .line 215
     :cond_6c
     iget-object v0, p0, Lcom/deepseek/chat/GifExporter$GifWriter;->out:Ljava/io/OutputStream;
 
@@ -831,7 +782,7 @@
 
     invoke-virtual {v0, v1}, Ljava/io/OutputStream;->write([B)V
 
-    .line 227
+    .line 216
     return-void
 
     nop

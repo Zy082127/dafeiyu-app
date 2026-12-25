@@ -33,7 +33,7 @@
 
 # virtual methods
 .method public onShowFileChooser(Landroid/webkit/WebView;Landroid/webkit/ValueCallback;Landroid/webkit/WebChromeClient$FileChooserParams;)Z
-    .registers 4
+    .registers 7
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -58,6 +58,36 @@
 
     move-result-object p1
 
+    invoke-virtual {p1}, Landroid/content/Intent;->getType()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "image/*"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_dfy_keep_type
+
+    const-string v0, "*/*"
+
+    invoke-virtual {p1, v0}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
+
+    :cond_dfy_keep_type
+    invoke-virtual {p3}, Landroid/webkit/WebChromeClient$FileChooserParams;->getMode()I
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_dfy_single
+
+    const-string v0, "android.intent.extra.ALLOW_MULTIPLE"
+
+    invoke-virtual {p1, v0, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+
+    :cond_dfy_single
     .line 342
     iget-object p2, p0, Lcom/deepseek/chat/MainActivity$2;->this$0:Lcom/deepseek/chat/MainActivity;
 

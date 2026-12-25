@@ -141,4 +141,163 @@
     m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
     document.body.appendChild(m);
   };
+
+  /* 推特文字帖渲染为高清卡片 PNG 并保存到相册 */
+  window.__DFY_TWEET_CARD__ = function (m) {
+    toast('正在生成推特卡片图片…');
+    var W = 1080, PAD = 56, CARD_PAD = 52;
+    var CW = W - PAD * 2, TW = CW - CARD_PAD * 2;
+    var fontBody = '400 36px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
+    var fontName = '600 34px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
+    var fontSub = '400 26px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
+
+    var tmp = document.createElement('canvas').getContext('2d');
+    tmp.font = fontBody;
+    var lines = [];
+    String(m.desc || m.title || '').split(/\r?\n/).forEach(function (para) {
+      if (!para) { lines.push(''); return; }
+      var cur = '';
+      for (var i = 0; i < para.length; i++) {
+        var ch = para[i];
+        if (tmp.measureText(cur + ch).width > TW && cur) {
+          lines.push(cur); cur = ch;
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur) lines.push(cur);
+    });
+    if (!lines.length) lines = ['(无正文)'];
+
+    var lineH = 54;
+    var headerH = 96;
+    var textH = lines.length * lineH;
+    var metaH = 72;
+    var cardH = CARD_PAD + headerH + 28 + textH + 36 + metaH + CARD_PAD;
+    var H = cardH + PAD * 2;
+
+    var loadAvatar = function () {
+      if (!m.avatar || !/^https?:\/\//i.test(m.avatar)) return Promise.resolve(null);
+      return fetch(proxy(m.avatar), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) return null;
+        return r.blob();
+      }).then(function (b) {
+        if (!b) return null;
+        return new Promise(function (ok) {
+          var u = URL.createObjectURL(b), img = new Image();
+          img.onload = function () { URL.revokeObjectURL(u); ok(img); };
+          img.onerror = function () { URL.revokeObjectURL(u); ok(null); };
+          img.src = u;
+        });
+      }).catch(function () { return null; });
+    };
+
+    loadAvatar().then(function (avImg) {
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var c = cv.getContext('2d');
+
+      // Outer subtle background
+      c.fillStyle = '#f3f4f6';
+      c.fillRect(0, 0, W, H);
+
+      // Rounded white card
+      var x = PAD, y = PAD, r = 32;
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,0.08)';
+      c.shadowBlur = 28;
+      c.shadowOffsetY = 8;
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + CW, y, x + CW, y + cardH, r);
+      c.arcTo(x + CW, y + cardH, x, y + cardH, r);
+      c.arcTo(x, y + cardH, x, y, r);
+      c.arcTo(x, y, x + CW, y, r);
+      c.closePath();
+      c.fill();
+      c.restore();
+
+      var cx = x + CARD_PAD, cy = y + CARD_PAD;
+      // Avatar circle
+      var avSize = 84;
+      c.save();
+      c.beginPath();
+      c.arc(cx + avSize / 2, cy + avSize / 2, avSize / 2, 0, Math.PI * 2);
+      c.closePath();
+      c.clip();
+      if (avImg) {
+        c.drawImage(avImg, cx, cy, avSize, avSize);
+      } else {
+        c.fillStyle = '#1d9bf0';
+        c.fillRect(cx, cy, avSize, avSize);
+        c.fillStyle = '#ffffff';
+        c.font = '600 38px sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(String(m.author || 'X').slice(0, 1).toUpperCase(), cx + avSize / 2, cy + avSize / 2 + 2);
+      }
+      c.restore();
+
+      // Author name & @handle
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+      c.fillStyle = '#0f1419';
+      c.font = fontName;
+      c.fillText(String(m.author || 'Twitter'), cx + avSize + 22, cy + 38);
+      c.fillStyle = '#536471';
+      c.font = fontSub;
+      c.fillText('@' + String(m.handle || 'x'), cx + avSize + 22, cy + 74);
+
+      // X mark on top-right
+      c.fillStyle = '#0f1419';
+      c.font = '700 40px sans-serif';
+      c.textAlign = 'right';
+      c.fillText('𝕏', x + CW - CARD_PAD, cy + 48);
+
+      // Tweet body
+      c.textAlign = 'left';
+      c.fillStyle = '#0f1419';
+      c.font = fontBody;
+      var ty = cy + headerH + 28 + 36;
+      for (var i = 0; i < lines.length; i++) {
+        c.fillText(lines[i], cx, ty + i * lineH);
+      }
+
+      // Divider & meta
+      var my = cy + headerH + 28 + textH + 20;
+      c.strokeStyle = '#eff3f4';
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(cx, my); c.lineTo(x + CW - CARD_PAD, my); c.stroke();
+
+      c.fillStyle = '#536471';
+      c.font = fontSub;
+      var metaParts = [];
+      if (m.createdAt) {
+        try {
+          var dt = new Date(m.createdAt);
+          if (!isNaN(dt.getTime())) metaParts.push(dt.toLocaleString('zh-CN'));
+        } catch (e) {}
+      }
+      if (m.replies) metaParts.push('回复 ' + m.replies);
+      if (m.retweets) metaParts.push('转推 ' + m.retweets);
+      if (m.likes) metaParts.push('喜欢 ' + m.likes);
+      c.fillText(metaParts.join('  ·  ') || 'X / Twitter', cx, my + 48);
+
+      var b64 = cv.toDataURL('image/png').replace(/^data:[^,]*,/, '');
+      var fname = (String(m.author || '推特') + '-' + String(m.awemeId || Date.now())).replace(/[\\/:*?"<>|\r\n]/g, '_').slice(0, 55) + '.png';
+      var n = nv();
+      if (n && typeof n.saveImage === 'function' && n.saveImage(b64, 'image/png', fname) === true) {
+        toast('已保存推特卡片图到相册：' + fname);
+      } else if (n && typeof n.saveFile === 'function' && n.saveFile(b64, 'image/png', fname) === true) {
+        toast('已保存到 Download/：' + fname);
+      } else {
+        var a = document.createElement('a');
+        a.href = 'data:image/png;base64,' + b64;
+        a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('已导出推特卡片图');
+      }
+    });
+  };
 })();
